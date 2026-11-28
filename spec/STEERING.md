@@ -108,3 +108,16 @@
 - *Context:* given after phase 2 was published and committed. Both pages were
   already in `pages/`; the instruction makes the practice binding.
 - *Recorded:* answers the ADR 0002 entry in `QUESTIONS.md`.
+
+**A7 · 2026-11-29 · Steer: build an RTS-style fog-of-war variant on a branch, for now.**
+- *Intent:* a variant drawn like a real-time strategy game, on a 3D elevation
+  map like the earlier pages. Its fog of war hides the goal and the landscape,
+  and also re-hides past movement once you leave it: changed files and CI
+  builds are snapshots of when you last saw them, and can go stale. Unit tests
+  are watch towers that keep an eye on places you have moved on from. Build it
+  as a branch or fork "for now".
+- *Context:* the idea came from a different session, which this island has no
+  record of; this entry is the owner's summary of it. "For now" and "perhaps"
+  hedge it. [inference] The branch is a hypothesis branch in `AGENTS.md`
+  terms: it ends distilled into an ADR on master, or deleted.
+- *Recorded:* branch `hypothesis/rts-fog-of-war`.
