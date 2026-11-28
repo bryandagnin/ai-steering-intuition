@@ -67,3 +67,13 @@
   owner, or the public. The owner chose none of them.
 - *Recorded:* `spec/RATIONALE.md` constraints (perspective framing, no
   audience polish); `QUESTIONS.md`.
+
+**A3 · 2026-11-29 · Steer: done is open-ended; many variations, iteration.**
+- *Intent:* the thread has no fixed endpoint. It explores many variations of
+  the picture and iterates on them until the owner calls it finished.
+- *Context:* chosen over the agent's recommendation (polish plus one
+  weak-tests scene) and over polish-only. It loosens the owner's opening
+  "short-lived"; [inference] that word may have described the island's weight
+  rather than its duration. Not resolved; see `QUESTIONS.md`.
+- *Recorded:* `spec/ACCEPTANCE.md` Definition of done (owner declares done;
+  every variation kept as a page or dropped with an ADR).
