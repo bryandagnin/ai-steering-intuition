@@ -99,3 +99,12 @@
   only its unknown-landscape part.
 - *Recorded:* answers the `QUESTIONS.md` entry; how phase 2 is built goes in
   an ADR.
+
+**A6 · 2026-11-29 · Instruction: persist every artifact in the island repo.**
+- *Intent:* every artifact the thread makes, published pages included, has
+  its source committed here, not only on claude.ai. [inference] This covers
+  later artifacts too, and settles the open question on ADR 0002 (page
+  sources live in the island) in its favour.
+- *Context:* given after phase 2 was published and committed. Both pages were
+  already in `pages/`; the instruction makes the practice binding.
+- *Recorded:* answers the ADR 0002 entry in `QUESTIONS.md`.
