@@ -77,3 +77,13 @@
   rather than its duration. Not resolved; see `QUESTIONS.md`.
 - *Recorded:* `spec/ACCEPTANCE.md` Definition of done (owner declares done;
   every variation kept as a page or dropped with an ADR).
+
+**A4 · 2026-11-29 · Open: perhaps publish it as a public GitHub repo.**
+- *Intent:* unsure where the lasting notes should go; perhaps publish the work
+  as a GitHub repo for anyone curious. Hedged ("perhaps").
+- *Context:* the agent offered the ai-grounding wiki (recommended) or nothing
+  beyond the published artifact. The owner chose neither.
+- *Recorded:* `spec/ACCEPTANCE.md` Distillation (tentative target, owner
+  review before anything goes public). The `spec/RATIONALE.md` constraint
+  that pages hold nothing private is the agent's construction to keep this
+  option open [inference]; the owner has not confirmed it.
