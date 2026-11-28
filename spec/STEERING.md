@@ -58,3 +58,12 @@
   "something like". The owner's first request called the island
   "short-lived"; see A3.
 - *Recorded:* `README.md`, `spec/RATIONALE.md` Goal.
+
+**A2 · 2026-11-29 · Steer: no audience yet; the pages are the owner's own perspective.**
+- *Intent:* asked who the page is for, the owner said they honestly don't know
+  and want to see where it goes; it is, or will become, their own
+  perspective and intuition. Do not shape pages for a particular audience yet.
+- *Context:* the agent offered colleagues or a talk (recommended), just the
+  owner, or the public. The owner chose none of them.
+- *Recorded:* `spec/RATIONALE.md` constraints (perspective framing, no
+  audience polish); `QUESTIONS.md`.
