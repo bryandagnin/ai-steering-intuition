@@ -1,0 +1,49 @@
+# Steering: ai-steering-intuition
+
+> **Owner-steering log.** This records the judgement the owner brings to the
+> thread (rulings, steers and working instructions) as **intent plus
+> context**, grouped by theme. It is not the rationale (`RATIONALE.md`,
+> user-owned) and not the decisions (`decisions/`). It is where a session finds
+> out *what the owner meant* before it writes an ADR, or when an ADR leaves the
+> reasoning thin. What counts as a steer: `AGENTS.md`, "Recording owner
+> steering".
+
+## Rules
+
+- **Thematic, then dated.** Entries sit under their theme, oldest first, with a
+  stable ID (`A1`, `A2`, … per theme) so ADRs and workings can cite them.
+- **Append-only.** Never rewrite or delete an entry. When the owner changes
+  course, add a new entry, and mark the old one *Superseded by* the new ID
+  (that status edit is the only change allowed to an old entry). Superseding is
+  the owner's act, never an agent's.
+- **Intent, not transcript.** Write a sentence or two saying what the owner
+  meant and what it answered. Quote word for word only where the wording
+  itself carries weight. Most quotes live in the ADR or workings cited.
+- **In English, original wording kept.** Write every entry in English. When a
+  steer was given in another language, keep each quoted phrase in the original
+  and put an English translation beside it: *"original"* ("translation"). The
+  original is the evidence and the translation is the agent's reading; keeping
+  both lets a later session re-check the reading instead of inheriting a
+  mistranslation.
+- **At the owner's scope.** An entry covers what the owner addressed — no more,
+  no less. Mark the agent's own reading `[inference]`.
+- **Status** is one of:
+  - **Ruling:** settled; when it answers a question, the ADR cites it;
+  - **Steer:** binding on direction, open on detail;
+  - **Instruction:** how agents work on *this* island, beyond the generic
+    `AGENTS.md`;
+  - **Open:** raised by the owner, not yet answered;
+  - **Superseded.**
+- **A steer in tension with `RATIONALE.md` or `ACCEPTANCE.md`** is edited into
+  that file to remove the tension, and the owner is told in the same turn. The
+  entry's *Recorded:* line names the edit.
+- **One commit per entry**, authored by the owner (`AGENTS.md`, "Commit
+  identity").
+- **Regulation overrides steering.** Check every entry against the binding
+  text of the regulations the thread falls under before recording it (`AGENTS.md`,
+  "Regulation overrides owner steering"). If it conflicts — or holds only
+  under a contested reading — say so in the entry, and do not act on it.
+
+---
+
+## A. Thread scope and how we work

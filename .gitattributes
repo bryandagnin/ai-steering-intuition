@@ -1,0 +1,16 @@
+* text=auto eol=lf
+# cmd.exe and Windows PowerShell scripts keep CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+# Binaries islands actually hold: received Office/PDF documents, compressed
+# data snapshots, git bundles, images. Never convert or text-diff them.
+*.docx binary
+*.xlsx binary
+*.pptx binary
+*.pdf binary
+*.gz binary
+*.zip binary
+*.bundle binary
+*.png binary
+*.jpg binary
