@@ -121,3 +121,23 @@
   hedge it. [inference] The branch is a hypothesis branch in `AGENTS.md`
   terms: it ends distilled into an ADR on master, or deleted.
 - *Recorded:* branch `hypothesis/rts-fog-of-war`.
+
+**A8 · 2026-11-29 · Steer: phase 3 is the real intuition: we seed a vector that training made fall the right way.**
+- *Intent:* the owner's own model of what an AI is doing, to be built as
+  phase 3:
+  - An embedding model places words as vectors compared by cosine
+    similarity. Untrained, the vectors are random. After training, "serval"
+    is closer to "cat" than to "dog", and "mammal" is close to both. The
+    clustering emerges because training selected for it.
+  - Text and coding models are similar. They work because training selected
+    for models whose vectors happen to fall in the right direction, given an
+    initial prompt and the ongoing context.
+  - So we don't so much talk to the AI or give it instructions. We seed the
+    vector that will happen to produce a desirable result.
+  - A text model is like an embedding model, but with many vectors in
+    sequence instead of one final vector.
+- *Context:* given with A6 and A7; the owner calls phase 3 "where a real
+  intuition is", and framed the model as "in my mind". [inference] It sharpens
+  `spec/RATIONALE.md`'s Goal (steering a distribution with words) rather than
+  contradicting it, so the spec is not edited.
+- *Recorded:* phase 3 design goes in an ADR.
