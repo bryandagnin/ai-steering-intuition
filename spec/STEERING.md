@@ -47,3 +47,14 @@
 ---
 
 ## A. Thread scope and how we work
+
+**A1 · 2026-11-29 · Steer: the thread is about steering AI; Program Space is its first picture.**
+- *Intent:* the owner spun the Program Space page off into an island "for
+  persistence and version control" and named it `ai-steering-intuition`.
+  [inference] The name sets the scope: the intuition of steering AI, which
+  Program Space is one expression of, not the limit of.
+- *Context:* the agent offered `program-space` (recommended) and
+  `ai-coding-intuition`; the owner proposed a new name, hedged as
+  "something like". The owner's first request called the island
+  "short-lived"; see A3.
+- *Recorded:* `README.md`, `spec/RATIONALE.md` Goal.
