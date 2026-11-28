@@ -28,12 +28,38 @@ settle.
 
 ---
 
-## <Group heading — by source, system, or topic>
+## Thread-island conventions
 
-### R-001 — <Document title>
-<Location: URL, path or identifier — enough for a session with no context to
-retrieve it. Owner, status and date.> Retrieved <YYYY-MM-DD>, **<fidelity>**.
-**Authoritative for:** <the specific questions this source settles>.
-**Not authoritative for:** <only when a misreading has been made or is likely:
-what the source does not say, and what the nearest text actually says.>
-**Cited by:** <findings, ADRs, steering entries>.
+### R-001 — thread-island skill and template
+`H:\dev\by_ai\ai-skills`, branch `feature/addon/thread-island`, commit
+`1ccb6c3` (2026-10-15), path
+`addons/thread-island/.rulesync/skills/thread-island/`. Retrieved 2026-11-29,
+**verbatim** (`git show`). **Authoritative for:** how this island was
+scaffolded and the conventions in `AGENTS.md`. **Cited by:** scaffold commit,
+ADR 0002.
+
+## Publishing platform
+
+### R-002 — claude.ai Artifact page contract and design guidance
+Returned by the Artifact tool's `quickstart` action in the session of
+2026-11-29; not stored in the island. Retrieved 2026-11-29, **verbatim**
+in-session but not kept: re-run `quickstart` to re-read it.
+**Authoritative for:** what a published page could do that day: the CDN
+allowlist enforced by CSP, the HTML skeleton added at publish, the theme and
+safe-area rules. **Not authoritative for:** later versions of the platform.
+**Cited by:** `spec/RATIONALE.md` constraints.
+
+## Related research
+
+### R-003 — AI test avoidance
+`H:\dev\by_ai\ai-grounding\wiki\research\security\ai-test-avoidance.md`.
+Identified 2026-11-29, **not read**. **Authoritative for:** the owner's earlier
+research on agents gaming tests; relevant to the weak-tests variation.
+**Cited by:** `QUESTIONS.md`.
+
+## Regulation
+
+No regulation has been identified that this thread's work falls under. Pages
+load fonts (IBM Plex Sans, IBM Plex Mono, Sora) from Google Fonts. Their
+licences have not been checked, which matters only if the work is published
+(steering A4).

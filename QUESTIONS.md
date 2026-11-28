@@ -4,4 +4,23 @@
 > `decisions/` or lands in `STATE.md`). A hypothesis branch may be opened to
 > attack a single question.
 
-- [ ] <YYYY-MM-DD> <Open question 1.>
+- [ ] 2026-11-29 Who are the pages for? Left open by the owner (steering A2);
+      revisit once a few variations exist.
+- [ ] 2026-11-29 Is there a time box? The owner first called the island
+      "short-lived", then chose open-ended iteration (A3).
+- [ ] 2026-11-29 Where does the work end up (A4)? If it is a public GitHub
+      repo: under what licence, and hosted as GitHub Pages, as claude.ai
+      artifacts, or both? Does the owner confirm the "nothing private in
+      pages" constraint drafted into `spec/RATIONALE.md`?
+- [ ] 2026-11-29 Is ADR 0002 (page sources live in this island) acceptable?
+- [ ] 2026-11-29 Which variation next? Candidates the agent proposed; the owner
+      has chosen none:
+      - **Weak tests:** the tests' basin is offset from what you meant, so the
+        agent loop passes and is still wrong (R-003).
+      - **Hallucinated APIs:** cloud mass that falls outside the region of
+        programs that can exist at all.
+      - **Several valid basins:** the model picks one; taste and review decide
+        between them.
+      - **Context rot:** a very long or noisy context widens or drifts the
+        cloud instead of narrowing it.
+      - **Other views:** a 2-D slice through the cube, or a light theme.
