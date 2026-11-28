@@ -1,0 +1,533 @@
+<title>Seeding the Vector</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: the Program Space system. A narrative rail on the left, a sphere of word vectors on the right; on phones the sphere sits between intro and rail. */
+:root {
+  --ink: #0a0c14;
+  --panel: #11151f;
+  --line: #262c40;
+  --fg: #e9e7f2;
+  --muted: #9a9db5;
+  --code: #8fd3ff;
+  --animal: #ffc261;
+  --path: #8ff0c4;
+  --fail: #ff7a8a;
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ink); color: var(--fg); }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap {
+  max-width: 1340px; margin: 0 auto; display: grid;
+  grid-template-columns: minmax(300px, 410px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro stage" "rail stage";
+  gap: 26px 36px; align-items: start;
+}
+.intro { grid-area: intro; min-width: 0; }
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.04; letter-spacing: -0.025em; margin: 6px 0 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--path); }
+.lede { margin: 14px 0 0; max-width: 62ch; }
+.lede b { font-weight: 600; color: var(--path); }
+h2 { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+.scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.scene { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; width: 100%; text-align: left; background: transparent; color: var(--fg); border: 1px solid transparent; border-radius: 8px; padding: 10px 12px 10px 10px; font: inherit; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.scene:hover { background: var(--panel); }
+.scene[aria-pressed="true"] { background: var(--panel); border-color: var(--line); }
+.scene .n { grid-row: 1 / span 2; font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.scene[aria-pressed="true"] .n { color: var(--path); }
+.scene .t { font-family: var(--f-display); font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.scene .b { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+
+.controls { display: flex; flex-direction: column; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field label, .lbl { font-size: 14px; font-weight: 500; }
+.field output { font-family: var(--f-mono); font-size: 13px; color: var(--path); font-variant-numeric: tabular-nums; }
+.field .hint { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+input[type="range"] { width: 100%; accent-color: var(--path); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.act { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+button.act.primary { background: var(--path); border-color: var(--path); color: #06180f; }
+button.act:hover { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--code); outline-offset: 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.wchip { font-family: var(--f-mono); font-size: 12.5px; border-radius: 999px; padding: 4px 10px; cursor: pointer; border: 1px solid var(--line); background: transparent; color: var(--muted); }
+.wchip.code { --c: var(--code); }
+.wchip.animal { --c: var(--animal); }
+.wchip[aria-pressed="true"] { color: #0a0c14; background: var(--c); border-color: var(--c); }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 13px; cursor: pointer; user-select: none; width: fit-content; }
+.chip input { accent-color: var(--path); margin: 0; }
+.out { font-family: var(--f-mono); font-size: 14px; line-height: 1.6; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; min-height: 3.2em; overflow-wrap: anywhere; }
+.out .seed { color: var(--fg); }
+.out .arrow { color: var(--muted); }
+.out .tok { color: var(--path); }
+.cos { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cos td { padding: 4px 0; border-bottom: 1px solid var(--line); }
+.cos td:last-child { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; width: 4.5em; }
+.cos td.bar { width: 40%; padding-left: 10px; }
+.cos .b { height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden; }
+.cos .b i { position: absolute; top: 0; bottom: 0; left: 50%; background: var(--path); }
+.cos .b i.neg { background: var(--fail); }
+.mono { font-family: var(--f-mono); }
+details { border-top: 1px solid var(--line); padding-top: 14px; }
+details summary { cursor: pointer; font-size: 14px; font-weight: 500; }
+details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); margin: 10px 0 0; white-space: pre-wrap; }
+
+.stage { grid-area: stage; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); width: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-height: calc(100vh - 48px); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--ink); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+.stage canvas.dragging { cursor: grabbing; }
+.legend { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); pointer-events: none; background: color-mix(in srgb, var(--ink) 72%, transparent); padding: 10px 12px; border-radius: 8px; }
+.legend .row { display: flex; align-items: center; gap: 8px; }
+.legend .dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend .ln { width: 16px; height: 2px; background: var(--path); }
+.trainbadge { position: absolute; right: 14px; top: 14px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); background: color-mix(in srgb, var(--ink) 72%, transparent); padding: 6px 10px; border-radius: 8px; pointer-events: none; font-variant-numeric: tabular-nums; }
+.hintbar { position: absolute; right: 14px; bottom: 12px; font-family: var(--f-mono); font-size: 11px; color: var(--muted); pointer-events: none; }
+.notes { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.notes p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.notes p strong { color: var(--fg); font-weight: 600; }
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "intro" "stage" "rail"; gap: 22px; }
+  .stage { position: relative; top: 0; max-height: 78vh; }
+}
+@media (max-width: 480px) { .legend { font-size: 11px; padding: 8px 10px; left: 8px; top: 8px; } }
+@media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Program Space, part three</p>
+    <h1>Seeding the <em>Vector</em></h1>
+    <p class="lede">Parts one and two treated the model as a cloud you steer. This is what the cloud is made of. Each word is a vector, and training pulls related ones together until serval sits nearer cat than dog. A text model doesn't make one vector. It makes a series, each following from the last, and your prompt sets where the series starts. We don't so much instruct the model as <b>seed the vector</b> that training made fall the right way.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="Sphere of 32 word vectors. Animal words and coding words cluster after training. A path of vectors runs from the prompt's seed to the words it generates. Drag to rotate, click a word to inspect it."></canvas>
+    <div class="legend" aria-hidden="true">
+      <div class="row"><span class="dot" style="background:var(--animal)"></span><span>animal words</span></div>
+      <div class="row"><span class="dot" style="background:var(--code)"></span><span>coding words</span></div>
+      <div class="row"><span class="ln"></span><span>the series your seed starts</span></div>
+    </div>
+    <div class="trainbadge" id="badge">training step 0</div>
+    <div class="hintbar">drag to rotate &middot; click a word to inspect it</div>
+  </div>
+
+  <div class="rail">
+    <section>
+      <h2>Four steps</h2>
+      <ol class="scenes" id="scenes"></ol>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <div class="field">
+        <div class="field-row">
+          <label for="train">Training</label>
+          <output id="trainOut" for="train">step 0 of 600</output>
+        </div>
+        <input type="range" id="train" min="0" max="60" value="60">
+        <div class="hint"><span>random vectors</span><span>trained</span></div>
+      </div>
+      <div class="actions">
+        <button class="act primary" id="replay" type="button">Replay training</button>
+        <button class="act" id="reinit" type="button">New random start</button>
+      </div>
+
+      <div>
+        <h2>Serval, cat, dog, mammal: cosine similarity</h2>
+        <table class="cos" id="cosTable"></table>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Prompt: pick the words that seed the vector</span>
+        <div class="chips" id="chips"></div>
+        <label class="chip"><input type="checkbox" id="keepCtx" checked> Keep the prompt in context while it generates</label>
+      </div>
+      <div>
+        <h2>What the series decodes to</h2>
+        <div class="out" id="out" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <h2 id="inspTitle">Nearest to serval</h2>
+        <table class="cos" id="nearTable"></table>
+      </div>
+
+      <details>
+        <summary>The training data</summary>
+        <pre id="corpus"></pre>
+      </details>
+    </section>
+
+    <section class="notes">
+      <h2>How to read it</h2>
+      <p><strong>The training here is real, in miniature.</strong> When the page loads it runs 600 steps of gradient descent on which words share a line in the training data, starting from random vectors. The slider replays those steps. Nothing places a word by hand.</p>
+      <p><strong>Three dimensions, 32 words.</strong> Real models use thousands of dimensions, many layers, and vectors for every position in the text. The geometry does the same job.</p>
+      <p><strong>The next-step rule is a toy.</strong> Find which words the current vector resembles, average the vectors of what tends to follow them, then mix the prompt back in. A real model learns that rule as well, which is the same selection happening twice.</p>
+      <p><strong>Read instructions as seeds.</strong> A prompt works when its vector starts a series that training has shaped to land somewhere useful. The same words in an untrained model point nowhere.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- training data ----------
+const CORPUS = [
+  "serval wild cat africa",
+  "lion big wild cat africa",
+  "serval cat spots",
+  "cat small pet mammal",
+  "dog loyal pet mammal",
+  "wolf wild dog pack",
+  "cat dog pet home",
+  "mammal animal warm",
+  "cache user query",
+  "cache key tenant",
+  "tenant middleware request",
+  "purge cache write",
+  "write test purge",
+  "ttl cache key",
+  "query database user",
+  "request user tenant",
+  "test passes ship",
+];
+const ANIMAL = new Set("serval wild cat africa lion big spots small pet mammal dog loyal wolf pack home animal warm".split(" "));
+const SENT = CORPUS.map(s => s.split(" "));
+const WORDS = [...new Set(SENT.flat())];
+const NW = WORDS.length;
+const ix = Object.fromEntries(WORDS.map((w, i) => [w, i]));
+
+// co-occurrence within a line sets the target similarity; bigrams set the next-step rule
+const A = Array.from({ length: NW }, () => new Float32Array(NW));
+const succ = Array.from({ length: NW }, () => new Map());
+for (const s of SENT) {
+  for (let a = 0; a < s.length; a++) {
+    for (let b = a + 1; b < s.length; b++) { A[ix[s[a]]][ix[s[b]]] += 1; A[ix[s[b]]][ix[s[a]]] += 1; }
+    if (a + 1 < s.length) { const m = succ[ix[s[a]]]; m.set(ix[s[a + 1]], (m.get(ix[s[a + 1]]) || 0) + 1); }
+  }
+}
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function randUnit(rng) {
+  const z = rng() * 2 - 1, t = rng() * Math.PI * 2, r = Math.sqrt(1 - z * z);
+  return [r * Math.cos(t), r * Math.sin(t), z];
+}
+
+const STEPS = 600, EVERY = 10;
+let snaps = [];
+function train(seed) {
+  const rng = mulberry32(seed);
+  let E = WORDS.map(() => randUnit(rng));
+  snaps = [E.map(v => v.slice())];
+  const lr = 0.06;
+  for (let it = 1; it <= STEPS; it++) {
+    const G = E.map(() => [0, 0, 0]);
+    for (let i = 0; i < NW; i++) for (let j = i + 1; j < NW; j++) {
+      const a = A[i][j];
+      const target = a > 0 ? Math.min(0.95, 0.45 + 0.25 * a) : -0.15;
+      const w = a > 0 ? 1 : 0.15;
+      const c = dot(E[i], E[j]);
+      const g = 2 * w * (c - target);
+      for (let k = 0; k < 3; k++) { G[i][k] += g * E[j][k]; G[j][k] += g * E[i][k]; }
+    }
+    for (let i = 0; i < NW; i++) {
+      const gi = G[i], ei = E[i], r = dot(gi, ei);
+      E[i] = norm([ei[0] - lr * (gi[0] - r * ei[0]), ei[1] - lr * (gi[1] - r * ei[1]), ei[2] - lr * (gi[2] - r * ei[2])]);
+    }
+    if (it % EVERY === 0) snaps.push(E.map(v => v.slice()));
+  }
+}
+
+// ---------- the toy text model ----------
+const BETA = 10;
+function generate(E, prompt, keepCtx) {
+  if (!prompt.length) return { seed: null, states: [] };
+  let ctx = [0, 0, 0];
+  for (const w of prompt) { const e = E[ix[w]]; ctx = [ctx[0] + e[0], ctx[1] + e[1], ctx[2] + e[2]]; }
+  ctx = norm(ctx);
+  let s = ctx.slice();
+  const states = [];
+  const used = new Map();
+  for (let step = 0; step < 7; step++) {
+    // which words does the current vector resemble? mix what tends to follow them
+    let zs = [], zmax = -1e9;
+    for (let w = 0; w < NW; w++) { if (!succ[w].size) { zs.push(null); continue; } const z = BETA * dot(s, E[w]); zs.push(z); if (z > zmax) zmax = z; }
+    const p = new Float32Array(NW);
+    for (let w = 0; w < NW; w++) {
+      if (zs[w] === null) continue;
+      const a = Math.exp(zs[w] - zmax);
+      let tot = 0; for (const n of succ[w].values()) tot += n;
+      for (const [v, n] of succ[w]) p[v] += (a * n) / tot;
+    }
+    for (const v of used.keys()) p[v] *= 0.1; // a light repetition penalty
+    let best = -1, bp = 0;
+    for (let v = 0; v < NW; v++) if (p[v] > bp) { bp = p[v]; best = v; }
+    if (best < 0) break;
+    // the next vector is the chosen word's, mixed with the prompt still in context
+    const k = keepCtx ? 0.6 : 0, e = E[best];
+    s = norm([e[0] + k * ctx[0], e[1] + k * ctx[1], e[2] + k * ctx[2]]);
+    states.push({ v: s, tok: WORDS[best] });
+    used.set(best, 1);
+    if (!succ[best].size) break;
+  }
+  return { seed: ctx, states };
+}
+
+// ---------- state ----------
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S = { snap: 60, prompt: ["cache", "tenant"], keepCtx: true, sel: "serval", yaw: 0.6, pitch: 0.35, playing: false, auto: !reduceMotion, scene: -1 };
+const E = () => snaps[S.snap];
+
+// ---------- drawing ----------
+const cv = document.getElementById("cv"), c = cv.getContext("2d");
+let CW = 1, CH = 1, DPR = 1, dirty = true;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  CW = Math.max(1, r.width); CH = Math.max(1, r.height); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR); dirty = true;
+}
+function rot(p) {
+  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+  const x1 = cy * p[0] + sy * p[2], z1 = -sy * p[0] + cy * p[2];
+  const y2 = cp * p[1] - sp * z1, z2 = sp * p[1] + cp * z1;
+  return [x1, y2, z2];
+}
+function proj(p) {
+  const q = rot(p), R = Math.min(cv.width, cv.height) * 0.36, d = 3.2, k = d / (d - q[2]);
+  return { x: cv.width / 2 + q[0] * R * k, y: cv.height / 2 - q[1] * R * k, z: q[2], k };
+}
+function slerp(a, b, t) {
+  const d = clamp(dot(a, b), -1, 1), th = Math.acos(d);
+  if (th < 1e-4) return a.slice();
+  const s1 = Math.sin((1 - t) * th) / Math.sin(th), s2 = Math.sin(t * th) / Math.sin(th);
+  return [a[0] * s1 + b[0] * s2, a[1] * s1 + b[1] * s2, a[2] * s1 + b[2] * s2];
+}
+function greatCircle(axisA, axisB, alpha) {
+  c.lineWidth = 1 * DPR;
+  let prev = null;
+  for (let k = 0; k <= 96; k++) {
+    const t = (k / 96) * Math.PI * 2;
+    const p = [axisA[0] * Math.cos(t) + axisB[0] * Math.sin(t), axisA[1] * Math.cos(t) + axisB[1] * Math.sin(t), axisA[2] * Math.cos(t) + axisB[2] * Math.sin(t)];
+    const q = proj(p);
+    if (prev) {
+      c.strokeStyle = `rgba(160,170,205,${q.z > 0 ? alpha : alpha * 0.35})`;
+      c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(q.x, q.y); c.stroke();
+    }
+    prev = q;
+  }
+}
+let gen = null;
+function draw() {
+  const s = DPR;
+  c.clearRect(0, 0, cv.width, cv.height);
+  const R = Math.min(cv.width, cv.height) * 0.36;
+  const g = c.createRadialGradient(cv.width / 2 - R * 0.3, cv.height / 2 - R * 0.35, R * 0.1, cv.width / 2, cv.height / 2, R * 1.15);
+  g.addColorStop(0, "rgba(40,48,72,0.55)"); g.addColorStop(1, "rgba(14,17,28,0.2)");
+  c.fillStyle = g; c.beginPath(); c.arc(cv.width / 2, cv.height / 2, R * 1.08, 0, Math.PI * 2); c.fill();
+  greatCircle([1, 0, 0], [0, 0, 1], 0.22);
+  greatCircle([1, 0, 0], [0, 1, 0], 0.16);
+  greatCircle([0, 0, 1], [0, 1, 0], 0.16);
+
+  const emb = E();
+  const P = emb.map((v, i) => ({ i, q: proj(v) })).sort((a, b) => a.q.z - b.q.z);
+  // chords from the inspected word to its nearest three
+  const si = ix[S.sel];
+  if (si !== undefined) {
+    const near = WORDS.map((w, j) => [j, dot(emb[si], emb[j])]).filter(([j]) => j !== si).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const a = proj(emb[si]);
+    c.save(); c.setLineDash([3 * s, 4 * s]);
+    for (const [j] of near) { const b = proj(emb[j]); c.strokeStyle = "rgba(233,231,242,0.35)"; c.lineWidth = 1 * s; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); }
+    c.restore();
+  }
+  c.font = `${11.5 * s}px "IBM Plex Mono", ui-monospace, monospace`; c.textBaseline = "middle";
+  for (const { i, q } of P) {
+    const w = WORDS[i], front = q.z > -0.15;
+    const col = ANIMAL.has(w) ? [255, 194, 97] : [143, 211, 255];
+    const al = front ? 0.95 : 0.35;
+    const r = (S.prompt.includes(w) ? 5 : 3.6) * s * q.k;
+    c.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${al})`;
+    c.beginPath(); c.arc(q.x, q.y, r, 0, Math.PI * 2); c.fill();
+    if (S.prompt.includes(w)) { c.strokeStyle = "rgba(244,243,250,0.9)"; c.lineWidth = 1.4 * s; c.beginPath(); c.arc(q.x, q.y, r + 3 * s, 0, Math.PI * 2); c.stroke(); }
+    if (w === S.sel) { c.strokeStyle = "rgba(244,243,250,0.95)"; c.lineWidth = 1.2 * s; c.strokeRect(q.x - r - 4 * s, q.y - r - 4 * s, (r + 4 * s) * 2, (r + 4 * s) * 2); }
+    c.fillStyle = `rgba(233,231,242,${front ? 0.88 : 0.3})`;
+    c.fillText(w, q.x + r + 4 * s, q.y);
+  }
+
+  // the series: seed, then each next vector, along great-circle arcs
+  if (gen && gen.seed) {
+    const pts = [gen.seed, ...gen.states.map(x => x.v)];
+    c.strokeStyle = "rgba(143,240,196,0.95)"; c.lineWidth = 2.2 * s;
+    for (let k = 1; k < pts.length; k++) {
+      c.beginPath();
+      for (let t = 0; t <= 20; t++) { const q = proj(slerp(pts[k - 1], pts[k], t / 20)); t ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); }
+      c.stroke();
+      const qa = proj(slerp(pts[k - 1], pts[k], 0.78)), qb = proj(slerp(pts[k - 1], pts[k], 0.92));
+      const dx = qb.x - qa.x, dy = qb.y - qa.y, l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l, h = 7 * s;
+      c.fillStyle = "rgba(143,240,196,0.95)";
+      c.beginPath(); c.moveTo(qb.x + ux * h * 0.4, qb.y + uy * h * 0.4); c.lineTo(qb.x - ux * h - uy * h * 0.55, qb.y - uy * h + ux * h * 0.55); c.lineTo(qb.x - ux * h + uy * h * 0.55, qb.y - uy * h - ux * h * 0.55); c.closePath(); c.fill();
+    }
+    const q0 = proj(gen.seed);
+    c.fillStyle = "#f4f3fa"; c.beginPath(); c.arc(q0.x, q0.y, 5.5 * s, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = "#0a0c14"; c.lineWidth = 1.5 * s; c.stroke();
+    tagAt(q0, "seed", "#f4f3fa", s);
+    gen.states.forEach((st, k) => {
+      const q = proj(st.v);
+      c.fillStyle = "#8ff0c4"; c.beginPath(); c.arc(q.x, q.y, 4 * s, 0, Math.PI * 2); c.fill();
+      tagAt(q, `${k + 1}`, "#8ff0c4", s);
+    });
+  }
+}
+function tagAt(q, text, color, s) {
+  c.font = `600 ${11 * s}px "IBM Plex Mono", ui-monospace, monospace`;
+  const tw = c.measureText(text).width;
+  c.fillStyle = "rgba(10,12,20,0.8)"; c.fillRect(q.x - tw / 2 - 4 * s, q.y - 22 * s, tw + 8 * s, 15 * s);
+  c.fillStyle = color; c.textAlign = "center"; c.fillText(text, q.x, q.y - 14.5 * s); c.textAlign = "start";
+  c.font = `${11.5 * s}px "IBM Plex Mono", ui-monospace, monospace`;
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const PAIRS = [["serval", "cat"], ["serval", "dog"], ["mammal", "cat"], ["mammal", "dog"]];
+function cosRow(label, v) {
+  const w = Math.abs(v) * 50;
+  const bar = v >= 0 ? `<i style="left:50%;width:${w}%"></i>` : `<i class="neg" style="left:${50 - w}%;width:${w}%"></i>`;
+  return `<tr><td>${label}</td><td class="bar"><div class="b">${bar}</div></td><td>${v >= 0 ? "+" : "−"}${Math.abs(v).toFixed(2)}</td></tr>`;
+}
+function updateUI() {
+  const emb = E();
+  $("trainOut").textContent = `step ${S.snap * EVERY} of ${STEPS}`;
+  $("badge").textContent = S.snap === 0 ? "untrained: random vectors" : `training step ${S.snap * EVERY}`;
+  $("train").value = S.snap;
+  $("cosTable").innerHTML = PAIRS.map(([a, b]) => cosRow(`<span class="mono">${a}</span> · <span class="mono">${b}</span>`, dot(emb[ix[a]], emb[ix[b]]))).join("");
+  const si = ix[S.sel];
+  $("inspTitle").textContent = `Nearest to ${S.sel}`;
+  const near = WORDS.map((w, j) => [w, dot(emb[si], emb[j])]).filter(([w]) => w !== S.sel).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  $("nearTable").innerHTML = near.map(([w, v]) => cosRow(`<span class="mono">${w}</span>`, v)).join("");
+  gen = generate(emb, S.prompt, S.keepCtx);
+  $("out").innerHTML = gen.seed
+    ? `<span class="seed">${S.prompt.join(" + ")}</span> ` + gen.states.map(st => `<span class="arrow">→</span> <span class="tok">${st.tok}</span>`).join(" ")
+    : `<span class="arrow">Pick at least one word to seed the vector.</span>`;
+  document.querySelectorAll(".wchip").forEach(b => b.setAttribute("aria-pressed", String(S.prompt.includes(b.dataset.w))));
+  $("keepCtx").checked = S.keepCtx;
+  dirty = true;
+}
+
+const CHIP_WORDS = ["cache", "tenant", "user", "purge", "write", "test", "query", "cat", "wild", "pet", "dog", "mammal"];
+const chipsEl = $("chips");
+for (const w of CHIP_WORDS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "wchip " + (ANIMAL.has(w) ? "animal" : "code"); b.dataset.w = w; b.textContent = w;
+  b.addEventListener("click", () => {
+    S.prompt = S.prompt.includes(w) ? S.prompt.filter(x => x !== w) : [...S.prompt, w];
+    markScene(-1); updateUI();
+  });
+  chipsEl.appendChild(b);
+}
+$("corpus").textContent = CORPUS.join("\n");
+
+const SCENES = [
+  { title: "Untrained", body: "Every word starts as a random direction. Nothing about serval says cat yet: check the example table, where the numbers are noise." },
+  { title: "Trained", body: "Training nudges each vector to predict which words share a line. Nobody puts serval next to cat or mammal between cat and dog. That geometry is what survived the selection." },
+  { title: "Seed a series", body: "A text model makes a series of vectors. Your prompt sets the first one; each next one follows from the last through the geometry training left behind. Read the series back and it says something." },
+  { title: "Same seed, untrained", body: "The prompt is identical. Without the trained geometry, the seed points somewhere meaningless and the series wanders off. Your words only work because training made them land somewhere." },
+];
+const scenesEl = $("scenes");
+SCENES.forEach((sc, i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.type = "button"; b.className = "scene"; b.id = "scene-" + (i + 1); b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">0${i + 1}</span><span class="t"></span><span class="b" hidden></span>`;
+  b.querySelector(".t").textContent = sc.title; b.querySelector(".b").textContent = sc.body;
+  b.addEventListener("click", () => playScene(i));
+  li.appendChild(b); scenesEl.appendChild(li);
+});
+function markScene(i) {
+  S.scene = i;
+  scenesEl.querySelectorAll(".scene").forEach((b, j) => { b.setAttribute("aria-pressed", String(j === i)); b.querySelector(".b").hidden = j !== i; });
+}
+let anim = null;
+function animateTraining(from, to) {
+  if (reduceMotion) { S.snap = to; updateUI(); return; }
+  S.snap = from; updateUI();
+  const t0 = performance.now(), dur = 2600;
+  anim = now => {
+    const k = clamp((now - t0) / dur, 0, 1);
+    const next = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 2)));
+    if (next !== S.snap) { S.snap = next; updateUI(); }
+    if (k >= 1) anim = null;
+  };
+}
+function playScene(i) {
+  markScene(i); anim = null;
+  if (i === 0) { S.prompt = []; S.sel = "serval"; S.snap = 0; updateUI(); }
+  if (i === 1) { S.prompt = []; S.sel = "serval"; animateTraining(0, 60); }
+  if (i === 2) { S.prompt = ["cache", "tenant"]; S.keepCtx = true; S.snap = 60; updateUI(); }
+  if (i === 3) { S.prompt = ["cache", "tenant"]; S.keepCtx = true; S.snap = 0; updateUI(); }
+}
+
+$("train").addEventListener("input", e => { anim = null; S.snap = +e.target.value; markScene(-1); updateUI(); });
+$("replay").addEventListener("click", () => { markScene(-1); animateTraining(0, 60); });
+$("reinit").addEventListener("click", () => { markScene(-1); train((Math.random() * 1e9) | 0); animateTraining(0, 60); });
+$("keepCtx").addEventListener("change", e => { S.keepCtx = e.target.checked; markScene(-1); updateUI(); });
+
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, moved: false }; cv.setPointerCapture(e.pointerId); S.auto = false; });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; cv.classList.add("dragging"); }
+  if (drag.moved) { S.yaw = drag.yaw + dx * 0.008; S.pitch = clamp(drag.pitch + dy * 0.008, -1.4, 1.4); dirty = true; }
+});
+cv.addEventListener("pointerup", e => {
+  if (drag && !drag.moved) {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR, y = (e.clientY - r.top) * DPR;
+    let best = null, bd = 18 * DPR;
+    E().forEach((v, i) => { const q = proj(v); const d = Math.hypot(q.x - x, q.y - y); if (q.z > -0.3 && d < bd) { bd = d; best = i; } });
+    if (best !== null) { S.sel = WORDS[best]; updateUI(); }
+  }
+  drag = null; cv.classList.remove("dragging");
+});
+cv.addEventListener("pointercancel", () => { drag = null; cv.classList.remove("dragging"); });
+
+let last = 0;
+function frame(now) {
+  const dt = last ? Math.min(64, now - last) : 16; last = now;
+  if (anim) anim(now);
+  if (S.auto) { S.yaw += 0.00010 * dt; dirty = true; }
+  if (dirty) { draw(); dirty = false; }
+  requestAnimationFrame(frame);
+}
+
+train(20251129);
+new ResizeObserver(resize).observe(cv);
+resize();
+markScene(2);
+updateUI();
+requestAnimationFrame(frame);
+window.__sv = { S, snaps, WORDS, generate, dot, ix, train, E };
+})();
+</script>

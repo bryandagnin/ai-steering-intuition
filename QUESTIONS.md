@@ -12,7 +12,16 @@
       repo: under what licence, and hosted as GitHub Pages, as claude.ai
       artifacts, or both? Does the owner confirm the "nothing private in
       pages" constraint drafted into `spec/RATIONALE.md`?
-- [ ] 2026-11-29 Is ADR 0002 (page sources live in this island) acceptable?
+- [ ] 2026-11-29 Does Seeding the Vector (ADR 0004) capture A8? In
+      particular: is a hand-written next-step rule acceptable, or should the
+      sequence behaviour be learned too, as A8 claims it is in real models?
+- [ ] 2026-11-29 Should phase 3 connect back to phases 1 and 2, showing the
+      cloud and the fog as the same trained geometry seen from the user's
+      side?
+- [ ] 2026-11-29 What happens to the RTS branch
+      (`hypothesis/rts-fog-of-war`, steer A7)? Merge it as a kept page, fold
+      its ideas (stale snapshots, tests as towers) into phase 2, or drop it.
+      Either way it ends as an ADR on master.
 - [ ] 2026-11-29 Do the phase-2 mappings in ADR 0003 match the owner's
       intuition? In particular: a steer as lasting added context, and
       unknown unknowns as a wall that only shipping reveals.
