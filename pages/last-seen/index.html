@@ -1,0 +1,842 @@
+<title>Last Seen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: the Program Space system. A narrative rail on the left, a strategy-game map on the right; on phones the map sits between intro and rail. */
+:root {
+  --ink: #0a0c14;
+  --panel: #11151f;
+  --line: #262c40;
+  --fg: #e9e7f2;
+  --muted: #9a9db5;
+  --fog: #8fd3ff;
+  --stale: #7f8aa6;
+  --ember: #e6612a;
+  --amber: #ffc261;
+  --pass: #8ff0c4;
+  --fail: #ff7a8a;
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ink); color: var(--fg); }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap {
+  max-width: 1340px; margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro stage" "rail stage";
+  gap: 26px 36px; align-items: start;
+}
+.intro { grid-area: intro; min-width: 0; }
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.04; letter-spacing: -0.025em; margin: 6px 0 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--stale); }
+.lede { margin: 14px 0 0; max-width: 62ch; }
+.lede .live { color: var(--amber); }
+.lede .old { color: #b4bbd0; }
+h2 { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+.scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.scene {
+  display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px;
+  width: 100%; text-align: left; background: transparent; color: var(--fg);
+  border: 1px solid transparent; border-radius: 8px; padding: 10px 12px 10px 10px;
+  font: inherit; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.scene:hover { background: var(--panel); }
+.scene[aria-pressed="true"] { background: var(--panel); border-color: var(--line); }
+.scene .n { grid-row: 1 / span 3; font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.scene[aria-pressed="true"] .n { color: var(--amber); }
+.scene .t { font-family: var(--f-display); font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.scene .q { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.scene .b { font-size: 14px; line-height: 1.5; margin-top: 6px; }
+
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 13px; cursor: pointer; user-select: none; }
+.chip input { accent-color: var(--amber); margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.act { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+button.act.primary { background: var(--pass); border-color: var(--pass); color: #06180f; min-width: 6em; }
+button.act.tower { border-color: color-mix(in srgb, var(--pass) 50%, var(--line)); }
+button.act:hover { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--fog); outline-offset: 2px; }
+.readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-family: var(--f-mono); font-size: 16px; font-variant-numeric: tabular-nums; }
+.v.bad { color: var(--fail); }
+.v.unk { color: var(--stale); }
+.status { font-size: 14px; min-height: 4.4em; margin: 0; }
+.status .ok { color: var(--pass); }
+.status .bad { color: var(--fail); }
+.status .old { color: #b4bbd0; }
+.log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); min-height: 6em; }
+.log li .t { color: var(--fg); font-variant-numeric: tabular-nums; }
+.log li.bad { color: var(--fail); }
+.log li.ok { color: var(--pass); }
+
+.stage {
+  grid-area: stage; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px);
+  width: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-height: calc(100vh - 48px);
+  border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--ink);
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#gl { touch-action: none; cursor: pointer; }
+#gl.dragging { cursor: grabbing; }
+#ov { pointer-events: none; }
+.legend { position: absolute; left: 14px; top: 14px; display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--muted); pointer-events: none; background: color-mix(in srgb, var(--ink) 72%, transparent); padding: 10px 12px; border-radius: 8px; }
+.legend .row { display: flex; align-items: center; gap: 8px; }
+.legend .sw { width: 14px; height: 10px; border-radius: 2px; }
+.legend .sw.live { background: linear-gradient(90deg, #fff7db, #ffc261 40%, #e6612a); }
+.legend .sw.old { background: #59627a; }
+.legend .sw.never { background: #0d0f16; border: 1px solid #2a2f40; }
+.legend .sw.wrong { background: #ff5a72; }
+.legend .tw { width: 14px; height: 10px; position: relative; }
+.legend .tw::before { content: ""; position: absolute; left: 3px; top: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-bottom: 10px solid var(--pass); }
+.hintbar { position: absolute; right: 14px; bottom: 12px; font-family: var(--f-mono); font-size: 11px; color: var(--muted); pointer-events: none; text-align: right; }
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+.notes { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.notes p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.notes p strong { color: var(--fg); font-weight: 600; }
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "intro" "stage" "rail"; gap: 22px; }
+  .stage { position: relative; top: 0; max-height: 78vh; }
+}
+@media (max-width: 480px) {
+  .legend { font-size: 11px; padding: 8px 10px; left: 8px; top: 8px; gap: 4px; }
+  .readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Program Space, strategy-game variant</p>
+    <h1>Last <em>Seen</em></h1>
+    <p class="lede">In a strategy game you only see what your units can see. Ground you have crossed but no longer watch shows the map <span class="old">as it was when you left</span>. Code is the same. The file you edited, the build that passed and the feature you shipped are snapshots from the last time anyone looked. Tests are watch towers: they <span class="live">keep looking</span> after you move on.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-label="Strategy-game map of a loss landscape under fog of war, with an agent, its vision, watch towers and shipped work. Click to send the agent, drag to rotate."></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="legend" aria-hidden="true">
+      <div class="row"><span class="sw live"></span><span>watched now</span></div>
+      <div class="row"><span class="sw old"></span><span>last seen, ageing</span></div>
+      <div class="row"><span class="sw never"></span><span>never seen</span></div>
+      <div class="row"><span class="tw"></span><span>watch tower (a test)</span></div>
+      <div class="row" id="legWrong" hidden><span class="sw wrong"></span><span>your map is wrong</span></div>
+    </div>
+    <div class="hintbar">click to send the agent &middot; drag to rotate &middot; scroll to zoom</div>
+    <div class="nogl" id="nogl" hidden>This view needs WebGL 2, which this browser didn't provide.</div>
+  </div>
+
+  <div class="rail">
+    <section>
+      <h2>Three moments</h2>
+      <ol class="scenes" id="scenes"></ol>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="actions">
+        <button class="act primary" id="play" type="button">Pause</button>
+        <button class="act tower" id="tower" type="button">Write a test here</button>
+        <button class="act" id="reset" type="button">New map</button>
+      </div>
+      <div class="toggles">
+        <label class="chip"><input type="checkbox" id="lift"> Lift the fog</label>
+        <label class="chip"><input type="checkbox" id="churn"> Teammates keep merging</label>
+        <label class="chip"><input type="checkbox" id="fast"> Fast</label>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="k">Tick</div><div class="v" id="rTick">0</div></div>
+        <div class="stat"><div class="k">Watched</div><div class="v" id="rLive">0%</div></div>
+        <div class="stat"><div class="k">Last seen</div><div class="v" id="rStale">0%</div></div>
+        <div class="stat"><div class="k">Map wrong</div><div class="v unk" id="rWrong">?</div></div>
+      </div>
+      <div>
+        <h2>What you know</h2>
+        <ul class="log" id="log"></ul>
+      </div>
+    </section>
+
+    <section class="notes">
+      <h2>How to read it</h2>
+      <p><strong>Grey is memory.</strong> The shape you see in grey is how that ground looked when you last saw it, and it ages. Nothing tells you when it stops being true.</p>
+      <p><strong>Only two things are live:</strong> the agent's own view, and the ground a watch tower covers. Everything else is a snapshot or a blank.</p>
+      <p><strong>A test keeps a promise about one spot.</strong> It can't see the whole map, but it notices when the ground it was built on moves.</p>
+      <p><strong>Lift the fog</strong> to see the real map, with red where your memory and the ground disagree.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- landscape ----------
+const PASS = 0.15, HS = 0.42, UNK = 0.72;
+const G = 112, G2 = G * G;
+function hash3(x, y, z) {
+  let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b); h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35); h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+const fade = t => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(
+    l(l(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), xf), l(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), xf), yf),
+    l(l(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), xf), l(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), xf), yf), zf);
+}
+function fbm(x, y, z, oct) {
+  let a = 0.5, f = 1, s = 0, n = 0;
+  for (let i = 0; i < oct; i++) { s += a * (vnoise(x * f, y * f, z * f) * 2 - 1); n += a; a *= 0.5; f *= 2.03; }
+  return s / n;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+const PLACES = [
+  { u: 0.78, v: 0.27, s: [0.085, 0.07], floor: 0.0, label: "the cache feature" },
+  { u: 0.22, v: 0.78, s: [0.075, 0.08], floor: 0.0, label: "the export endpoint" },
+  { u: 0.42, v: 0.58, s: [0.12, 0.11], floor: 0.30, label: "the common answer" },
+  { u: 0.70, v: 0.72, s: [0.05, 0.05], floor: 0.44 },
+  { u: 0.18, v: 0.30, s: [0.05, 0.06], floor: 0.42 },
+  { u: 0.55, v: 0.15, s: [0.05, 0.05], floor: 0.46 },
+];
+function baseLoss(u, v, seed) {
+  const x = u * 2 - 1, y = v * 2 - 1;
+  const n = fbm(x * 1.4 + 3.1 + seed, y * 1.4 - 0.7, 0.37 + seed * 0.1, 4);
+  const base = 0.68 + 0.22 * n + 0.07 * (x * x + y * y);
+  const w = fbm(x * 2.6 + 7.3, y * 2.6 + 1.1 + seed, 2.2, 2);
+  let L = base;
+  for (const p of PLACES) {
+    const dx = (u - p.u) / p.s[0], dy = (v - p.v) / p.s[1];
+    const d2 = (dx * dx + dy * dy) * (1 + 0.4 * w);
+    const lb = p.floor + (base - p.floor) * (1 - Math.exp(-d2));
+    if (lb < L) L = lb;
+  }
+  L += 0.07 * fbm(x * 5.1 - 2, y * 5.1 + 4, 0.9 + seed, 2) * L;
+  return clamp(L, 0, 1);
+}
+
+// ---------- world state ----------
+const baseH = new Float32Array(G2), trueH = new Float32Array(G2);
+const vis = new Float32Array(G2), explored = new Uint8Array(G2), seenH = new Float32Array(G2), seenT = new Int32Array(G2);
+const dispH = new Float32Array(G2);
+const W = {
+  tick: 0, rng: null, agent: null, towers: [], bases: [], events: [], log: [], trail: [],
+  lift: false, churn: false, playing: true, fast: false, autoTest: false, scripted: [], onTick: null,
+};
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const idx = (i, j) => j * G + i;
+const cellU = i => i / (G - 1);
+const toCell = u => clamp(Math.round(u * (G - 1)), 0, G - 1);
+const hAt = (u, v) => trueH[idx(toCell(u), toCell(v))];
+
+function resetWorld(seed) {
+  W.rng = mulberry32(seed);
+  const s = (seed % 97) * 0.013;
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) baseH[idx(i, j)] = baseLoss(cellU(i), cellU(j), s);
+  trueH.set(baseH);
+  vis.fill(0); explored.fill(0); seenH.fill(UNK); seenT.fill(0);
+  W.tick = 0; W.towers = []; W.bases = []; W.events = []; W.log = []; W.trail = []; W.scripted = []; W.onTick = null;
+  W.autoTest = false;
+  W.agent = { u: 0.44, v: 0.62, way: null, mode: "auto", vision: 0.10, wander: null };
+  updateVision();
+}
+
+function applyEvents() {
+  // events reshape the ground: a dependency bump, a teammate's merge
+  let any = false;
+  for (const e of W.events) {
+    const k = smooth(e.t0, e.t0 + e.dur, W.tick);
+    if (k === e.k) continue;
+    e.k = k; any = true;
+  }
+  if (!any) return;
+  trueH.set(baseH);
+  for (const e of W.events) {
+    if (e.k <= 0) continue;
+    const r3 = e.r * 3;
+    const i0 = toCell(e.u - r3), i1 = toCell(e.u + r3), j0 = toCell(e.v - r3), j1 = toCell(e.v + r3);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const du = cellU(i) - e.u, dv = cellU(j) - e.v;
+      const n = idx(i, j);
+      trueH[n] = clamp(trueH[n] + e.amp * e.k * Math.exp(-(du * du + dv * dv) / (2 * e.r * e.r)), 0, 1);
+    }
+  }
+}
+
+function addSource(u, v, r) {
+  const i0 = toCell(u - r), i1 = toCell(u + r), j0 = toCell(v - r), j1 = toCell(v + r);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const d = Math.hypot(cellU(i) - u, cellU(j) - v);
+    const s = smooth(r, r * 0.72, d);
+    const n = idx(i, j);
+    if (s > vis[n]) vis[n] = s;
+  }
+}
+function updateVision() {
+  vis.fill(0);
+  addSource(W.agent.u, W.agent.v, W.agent.vision);
+  for (const t of W.towers) addSource(t.u, t.v, t.r);
+  for (let n = 0; n < G2; n++) {
+    if (vis[n] > 0.5) {
+      if (explored[n] && Math.abs(seenH[n] - trueH[n]) > 0.06 && W.tick - seenT[n] > 5) noticeChange(n);
+      explored[n] = 1; seenH[n] = trueH[n]; seenT[n] = W.tick;
+    }
+  }
+}
+let lastNotice = -999;
+function noticeChange(n) {
+  if (W.tick - lastNotice < 40) return;
+  lastNotice = W.tick;
+  const ago = W.tick - seenT[n];
+  const watched = W.towers.some(t => Math.hypot(t.u - cellU(n % G), t.v - cellU((n / G) | 0)) < t.r);
+  if (!watched) log(`Coming back, the agent finds ground that changed in the ${ago} ticks it was away.`, "bad");
+}
+
+function log(text, cls) {
+  W.log.unshift({ t: W.tick, text, cls });
+  if (W.log.length > 6) W.log.pop();
+  logDirty = true;
+}
+
+function towerCheck() {
+  for (const t of W.towers) {
+    if (t.alarm) continue;
+    let worst = 0;
+    const i0 = toCell(t.u - t.r), i1 = toCell(t.u + t.r), j0 = toCell(t.v - t.r), j1 = toCell(t.v + t.r);
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      if (Math.hypot(cellU(i) - t.u, cellU(j) - t.v) > t.r * 0.6) continue;
+      const n = idx(i, j);
+      worst = Math.max(worst, Math.abs(trueH[n] - t.expect.get(n)));
+    }
+    if (worst > 0.08) {
+      t.alarm = W.tick;
+      log(`Test ${t.name} fails. The ground under it moved.`, "bad");
+      setStatus(`<span class="bad">Test ${t.name} fails at tick ${W.tick}.</span> Something changed the ground it watches. You know now, not when a user finds out.`);
+    }
+  }
+}
+function placeTower(u, v, name) {
+  const t = { u, v, r: 0.065, name: name || String(W.towers.length + 1), expect: new Map(), alarm: 0 };
+  const i0 = toCell(u - t.r), i1 = toCell(u + t.r), j0 = toCell(v - t.r), j1 = toCell(v + t.r);
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) t.expect.set(idx(i, j), trueH[idx(i, j)]);
+  W.towers.push(t);
+  log(`Wrote test ${t.name}. A tower now watches that ground.`, "ok");
+  return t;
+}
+
+// ---------- the agent ----------
+function agentTick() {
+  const a = W.agent, speed = 0.0036;
+  let target = null;
+  if (a.way) target = a.way;
+  else if (a.mode === "auto") {
+    // look only at what it can see: head for the lowest ground in view
+    let best = hAt(a.u, a.v), bu = a.u, bv = a.v;
+    const r = a.vision * 0.9;
+    for (let k = 0; k < 24; k++) {
+      const ang = (k / 24) * Math.PI * 2;
+      for (const f of [0.35, 0.7, 1]) {
+        const u = clamp(a.u + Math.cos(ang) * r * f, 0.02, 0.98), v = clamp(a.v + Math.sin(ang) * r * f, 0.02, 0.98);
+        const h = hAt(u, v);
+        if (h < best - 0.004) { best = h; bu = u; bv = v; }
+      }
+    }
+    if (bu !== a.u || bv !== a.v) target = { u: bu, v: bv };
+    else if (hAt(a.u, a.v) >= PASS) {
+      // stuck in a dip that fails: scout toward unseen ground
+      if (!a.wander || Math.hypot(a.wander.u - a.u, a.wander.v - a.v) < 0.01) {
+        let bestScore = -1e9;
+        for (let k = 0; k < 16; k++) {
+          const ang = (k / 16) * Math.PI * 2 + W.rng() * 0.3;
+          const u = clamp(a.u + Math.cos(ang) * 0.16, 0.04, 0.96), v = clamp(a.v + Math.sin(ang) * 0.16, 0.04, 0.96);
+          const score = (explored[idx(toCell(u), toCell(v))] ? 0 : 1) + W.rng() * 0.5;
+          if (score > bestScore) { bestScore = score; a.wander = { u, v }; }
+        }
+      }
+      target = a.wander;
+    }
+  }
+  if (target) {
+    const du = target.u - a.u, dv = target.v - a.v, d = Math.hypot(du, dv);
+    if (d < speed) { a.u = target.u; a.v = target.v; if (a.way && target === a.way) { a.way = null; if (a.onArrive) { const f = a.onArrive; a.onArrive = null; f(); } } }
+    else { a.u += (du / d) * speed; a.v += (dv / d) * speed; }
+    if (target === a.wander && hAt(a.u, a.v) < PASS) a.wander = null;
+  }
+  if (W.tick % 3 === 0) { W.trail.push([a.u, a.v, W.tick]); if (W.trail.length > 600) W.trail.shift(); }
+  // tests pass where it stands: ship
+  if (a.mode === "auto" && !a.way && hAt(a.u, a.v) < PASS && !W.bases.some(b => Math.hypot(b.u - a.u, b.v - a.v) < 0.08)) ship();
+}
+function ship() {
+  const a = W.agent;
+  const place = PLACES.find(p => p.label && Math.hypot(p.u - a.u, p.v - a.v) < 0.12);
+  const name = place ? place.label : "a feature";
+  const b = { u: a.u, v: a.v, t: W.tick, name };
+  W.bases.push(b);
+  log(`Tests pass. Shipped ${name}.`, "ok");
+  if (W.autoTest) placeTower(a.u, a.v, "1");
+  a.mode = "idle";
+  if (W.onShip) { const f = W.onShip; W.onShip = null; f(b); }
+}
+
+function step() {
+  W.tick++;
+  for (const s of W.scripted) if (!s.done && W.tick >= s.at) { s.done = true; s.fn(); }
+  if (W.churn && W.tick % 140 === 0) {
+    const amp = (W.rng() < 0.6 ? 1 : -1) * (0.25 + 0.2 * W.rng());
+    W.events.push({ u: 0.1 + 0.8 * W.rng(), v: 0.1 + 0.8 * W.rng(), r: 0.05 + 0.05 * W.rng(), amp, t0: W.tick, dur: 40, k: 0, label: "a teammate's merge" });
+  }
+  applyEvents();
+  agentTick();
+  updateVision();
+  towerCheck();
+  if (W.onTick) W.onTick();
+  meshDirty = true;
+}
+
+// ---------- WebGL terrain ----------
+const glCanvas = document.getElementById("gl"), ov = document.getElementById("ov"), octx = ov.getContext("2d");
+const gl = glCanvas.getContext("webgl2", { antialias: true });
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const VS = `#version 300 es
+in vec2 aUV; in vec4 aDyn; in vec4 aState;
+uniform mat4 uVP;
+out vec2 vUV; out vec3 vN; out vec4 vS; out float vH;
+void main(){
+  vec3 p = vec3((aUV.x-0.5)*2.0, aDyn.x*${HS.toFixed(3)}, (aUV.y-0.5)*2.0);
+  vUV = aUV; vN = aDyn.yzw; vS = aState; vH = aDyn.x;
+  gl_Position = uVP * vec4(p, 1.0);
+}`;
+const FS = `#version 300 es
+precision highp float;
+in vec2 vUV; in vec3 vN; in vec4 vS; in float vH;
+out vec4 o;
+vec3 ramp(float l){
+  vec3 a=vec3(1.00,0.97,0.86), b=vec3(1.00,0.76,0.38), c=vec3(0.90,0.38,0.16), d=vec3(0.50,0.12,0.34), e=vec3(0.13,0.07,0.24);
+  if(l<0.14) return mix(a,b,l/0.14);
+  if(l<0.36) return mix(b,c,(l-0.14)/0.22);
+  if(l<0.62) return mix(c,d,(l-0.36)/0.26);
+  return mix(d,e,clamp((l-0.62)/0.30,0.0,1.0));
+}
+void main(){
+  float v = vS.x, e = vS.y, stale = vS.z, wrong = vS.w;
+  vec3 n = normalize(vN);
+  float lam = 0.42 + 0.58*max(0.0, dot(n, normalize(vec3(-0.4,0.85,0.3))));
+  vec3 lit = ramp(vH) * lam;
+  float band = abs(fract(vH*12.0+0.5)-0.5);
+  lit *= 1.0 - 0.22*smoothstep(0.05, 0.0, band);
+  float g = dot(lit, vec3(0.3,0.5,0.2));
+  vec3 old = vec3(g)*vec3(0.78,0.84,1.0)*0.85 * (1.0 - 0.5*stale) + vec3(0.02,0.025,0.04);
+  vec2 gl2 = abs(fract(vUV*18.0+0.5)-0.5);
+  float grid = smoothstep(0.03, 0.0, min(gl2.x, gl2.y));
+  vec3 never = vec3(0.06,0.068,0.095) * lam + grid*vec3(0.05,0.055,0.08);
+  vec3 c = e > 0.5 ? mix(old, lit, v) : mix(never, lit, v);
+  c += grid*0.035*e;
+  c = mix(c, vec3(1.0,0.32,0.42)*lam, wrong*0.75);
+  o = vec4(c, 1.0);
+}`;
+let prog, uVP, dynBuf, dynArr, meshDirty = true, dirty = true, logDirty = true, nIdx = 0;
+function initGL() {
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  uVP = gl.getUniformLocation(prog, "uVP");
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const uv = new Float32Array(G2 * 2);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) { uv[idx(i, j) * 2] = cellU(i); uv[idx(i, j) * 2 + 1] = cellU(j); }
+  const uvBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, uvBuf); gl.bufferData(gl.ARRAY_BUFFER, uv, gl.STATIC_DRAW);
+  const lUV = gl.getAttribLocation(prog, "aUV"); gl.enableVertexAttribArray(lUV); gl.vertexAttribPointer(lUV, 2, gl.FLOAT, false, 0, 0);
+  dynArr = new Float32Array(G2 * 8);
+  dynBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf); gl.bufferData(gl.ARRAY_BUFFER, dynArr, gl.DYNAMIC_DRAW);
+  const lD = gl.getAttribLocation(prog, "aDyn"), lS = gl.getAttribLocation(prog, "aState");
+  gl.enableVertexAttribArray(lD); gl.vertexAttribPointer(lD, 4, gl.FLOAT, false, 32, 0);
+  gl.enableVertexAttribArray(lS); gl.vertexAttribPointer(lS, 4, gl.FLOAT, false, 32, 16);
+  const ind = new Uint16Array((G - 1) * (G - 1) * 6); let k = 0;
+  for (let j = 0; j < G - 1; j++) for (let i = 0; i < G - 1; i++) {
+    const a = idx(i, j), b = idx(i + 1, j), c = idx(i, j + 1), d = idx(i + 1, j + 1);
+    ind[k++] = a; ind[k++] = c; ind[k++] = b; ind[k++] = b; ind[k++] = c; ind[k++] = d;
+  }
+  nIdx = k;
+  const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, ind, gl.STATIC_DRAW);
+  gl.enable(gl.DEPTH_TEST);
+}
+function buildDisplay() {
+  for (let n = 0; n < G2; n++) {
+    if (W.lift) dispH[n] = trueH[n];
+    else { const known = explored[n] ? seenH[n] : UNK; dispH[n] = vis[n] * trueH[n] + (1 - vis[n]) * known; }
+  }
+}
+function uploadMesh() {
+  buildDisplay();
+  const sc = HS, cs = 2 / (G - 1);
+  for (let j = 0; j < G; j++) for (let i = 0; i < G; i++) {
+    const n = idx(i, j), o = n * 8;
+    const hl = dispH[idx(Math.max(0, i - 1), j)] * sc, hr = dispH[idx(Math.min(G - 1, i + 1), j)] * sc;
+    const hd = dispH[idx(i, Math.max(0, j - 1))] * sc, hu = dispH[idx(i, Math.min(G - 1, j + 1))] * sc;
+    let nx = (hl - hr) / (2 * cs), nz = (hd - hu) / (2 * cs), ny = 1;
+    const l = Math.hypot(nx, ny, nz);
+    dynArr[o] = dispH[n]; dynArr[o + 1] = nx / l; dynArr[o + 2] = ny / l; dynArr[o + 3] = nz / l;
+    const e = W.lift ? 1 : explored[n];
+    dynArr[o + 4] = W.lift ? 1 : vis[n];
+    dynArr[o + 5] = e;
+    dynArr[o + 6] = explored[n] ? Math.min(1, (W.tick - seenT[n]) / 260) : 0;
+    dynArr[o + 7] = W.lift && explored[n] && vis[n] < 0.5 && Math.abs(seenH[n] - trueH[n]) > 0.05 ? 1 : 0;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynArr);
+}
+
+// ---------- camera ----------
+const cam = { yaw: -0.55, pitch: 0.82, dist: 2.55 };
+const TARGET = [0, 0.18, 0];
+const TAN_HALF = Math.tan((40 * Math.PI) / 360);
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const norm = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+let CW = 1, CH = 1, ODPR = 1;
+function basis() {
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const pos = add(TARGET, [cam.dist * cp * Math.sin(cam.yaw), cam.dist * sp, cam.dist * cp * Math.cos(cam.yaw)]);
+  const fwd = norm(sub(TARGET, pos));
+  const right = norm(cross(fwd, [0, 1, 0]));
+  const up = cross(right, fwd);
+  return { pos, fwd, right, up };
+}
+function viewProj(B) {
+  const a = CW / CH, f = 1 / TAN_HALF, nr = 0.1, fr = 20;
+  const V = [
+    B.right[0], B.right[1], B.right[2], -dot(B.right, B.pos),
+    B.up[0], B.up[1], B.up[2], -dot(B.up, B.pos),
+    -B.fwd[0], -B.fwd[1], -B.fwd[2], dot(B.fwd, B.pos),
+    0, 0, 0, 1];
+  const P = [f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (nr + fr) / (nr - fr), (2 * nr * fr) / (nr - fr), 0, 0, -1, 0];
+  const M = new Float32Array(16);
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+    let s = 0; for (let k = 0; k < 4; k++) s += P[r * 4 + k] * V[k * 4 + c];
+    M[c * 4 + r] = s; // column-major
+  }
+  return M;
+}
+const world = (u, v, h) => [(u - 0.5) * 2, h * HS, (v - 0.5) * 2];
+function project(p, B) {
+  const q = sub(p, B.pos), z = dot(q, B.fwd);
+  const x = dot(q, B.right) / (z * TAN_HALF * (CW / CH)), y = dot(q, B.up) / (z * TAN_HALF);
+  return { x: ((x + 1) / 2) * ov.width, y: ((1 - y) / 2) * ov.height, z };
+}
+const dispAt = (u, v) => dispH[idx(toCell(u), toCell(v))];
+function pick(cx, cy) {
+  const B = basis();
+  const nx = (cx / CW) * 2 - 1, ny = 1 - (cy / CH) * 2;
+  const rd = norm(add(add(B.fwd, scale(B.right, nx * TAN_HALF * (CW / CH))), scale(B.up, ny * TAN_HALF)));
+  for (let t = 0.5; t < 12; t += 0.01) {
+    const p = add(B.pos, scale(rd, t));
+    const u = p[0] / 2 + 0.5, v = p[2] / 2 + 0.5;
+    if (u < 0 || u > 1 || v < 0 || v > 1) continue;
+    if (p[1] <= dispAt(u, v) * HS) return { u: clamp(u, 0.02, 0.98), v: clamp(v, 0.02, 0.98) };
+  }
+  return null;
+}
+
+// ---------- overlay ----------
+function ring(c, B, u, v, r, color, dash, s) {
+  c.save(); if (dash) c.setLineDash(dash.map(d => d * s));
+  c.strokeStyle = color; c.lineWidth = 1.3 * s; c.beginPath();
+  for (let k = 0; k <= 48; k++) {
+    const a = (k / 48) * Math.PI * 2, uu = clamp(u + Math.cos(a) * r, 0, 1), vv = clamp(v + Math.sin(a) * r, 0, 1);
+    const q = project(world(uu, vv, dispAt(uu, vv) + 0.01), B);
+    k ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y);
+  }
+  c.stroke(); c.restore();
+}
+function tag(c, q, text, s, color, up) {
+  c.font = `${11.5 * s}px "IBM Plex Mono", ui-monospace, monospace`; c.textBaseline = "middle";
+  const tw = c.measureText(text).width, dy = (up || 22) * s;
+  c.strokeStyle = "rgba(233,231,242,0.45)"; c.lineWidth = 1 * s;
+  c.beginPath(); c.moveTo(q.x, q.y - 4 * s); c.lineTo(q.x, q.y - dy + 9 * s); c.stroke();
+  c.fillStyle = "rgba(10,12,20,0.78)"; c.fillRect(q.x - tw / 2 - 5 * s, q.y - dy - 9 * s, tw + 10 * s, 18 * s);
+  c.fillStyle = color || "rgba(233,231,242,0.92)"; c.textAlign = "center"; c.fillText(text, q.x, q.y - dy + 0.5 * s); c.textAlign = "start";
+}
+function renderOverlay(B) {
+  const c = octx, s = ODPR;
+  c.clearRect(0, 0, ov.width, ov.height);
+  // place names once seen
+  for (const p of PLACES) {
+    if (!p.label) continue;
+    const n = idx(toCell(p.u), toCell(p.v));
+    if (!W.lift && !explored[n]) continue;
+    if (W.bases.some(b => Math.hypot(b.u - p.u, b.v - p.v) < 0.1)) continue;
+    tag(c, project(world(p.u, p.v, dispAt(p.u, p.v)), B), p.label, s, "rgba(233,231,242,0.8)");
+  }
+  // the trail: bright where still watched, ghosted where it is only memory
+  for (let k = 1; k < W.trail.length; k++) {
+    const [u0, v0] = W.trail[k - 1], [u1, v1] = W.trail[k];
+    const live = vis[idx(toCell(u1), toCell(v1))] > 0.5;
+    const a = project(world(u0, v0, dispAt(u0, v0) + 0.012), B), b = project(world(u1, v1, dispAt(u1, v1) + 0.012), B);
+    c.strokeStyle = live ? "rgba(244,243,250,0.85)" : "rgba(160,170,200,0.28)"; c.lineWidth = (live ? 1.6 : 1.1) * s;
+    c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+  }
+  // events: only the ones you can see, unless the fog is lifted
+  for (const e of W.events) {
+    if (e.k <= 0.05) continue;
+    const seen = vis[idx(toCell(e.u), toCell(e.v))] > 0.5;
+    if (!W.lift && !seen) continue;
+    const q = project(world(e.u, e.v, dispAt(e.u, e.v)), B);
+    tag(c, q, e.label, s, seen ? "#ffc261" : "#ff8fa0", 30);
+  }
+  // shipped work
+  for (const b of W.bases) {
+    const q = project(world(b.u, b.v, dispAt(b.u, b.v) + 0.02), B);
+    const live = vis[idx(toCell(b.u), toCell(b.v))] > 0.5;
+    const works = hAt(b.u, b.v) < PASS;
+    const seenWorks = seenH[idx(toCell(b.u), toCell(b.v))] < PASS;
+    let color, text;
+    if (W.lift || live) { color = works ? "#8ff0c4" : "#ff7a8a"; text = `${b.name}: ${works ? "works" : "broken"}`; }
+    else { color = "#b4bbd0"; text = `${b.name}: ${seenWorks ? "worked" : "broken"}, last seen ${W.tick - seenT[idx(toCell(b.u), toCell(b.v))]} ago`; }
+    c.strokeStyle = color; c.fillStyle = color; c.lineWidth = 1.8 * s;
+    c.beginPath(); c.moveTo(q.x, q.y); c.lineTo(q.x, q.y - 18 * s); c.stroke();
+    c.beginPath(); c.moveTo(q.x, q.y - 18 * s); c.lineTo(q.x + 11 * s, q.y - 14 * s); c.lineTo(q.x, q.y - 10 * s); c.closePath(); c.fill();
+    tag(c, { x: q.x, y: q.y - 16 * s }, text, s, color, 18);
+  }
+  // towers
+  for (const t of W.towers) {
+    const q = project(world(t.u, t.v, dispAt(t.u, t.v) + 0.02), B);
+    const alarm = t.alarm && (Math.floor(performance.now() / 350) % 2 === 0 || reduceMotion);
+    const color = t.alarm ? "#ff7a8a" : "#8ff0c4";
+    ring(c, B, t.u, t.v, t.r, t.alarm ? "rgba(255,122,138,0.8)" : "rgba(143,240,196,0.6)", [4, 4], s);
+    c.fillStyle = color;
+    c.beginPath(); c.moveTo(q.x - 5 * s, q.y); c.lineTo(q.x + 5 * s, q.y); c.lineTo(q.x + 2 * s, q.y - 20 * s); c.lineTo(q.x - 2 * s, q.y - 20 * s); c.closePath(); c.fill();
+    c.fillRect(q.x - 5 * s, q.y - 25 * s, 10 * s, 5 * s);
+    if (alarm) { c.strokeStyle = "rgba(255,122,138,0.9)"; c.lineWidth = 2 * s; c.beginPath(); c.arc(q.x, q.y - 22 * s, 11 * s, 0, Math.PI * 2); c.stroke(); }
+  }
+  // agent and its orders
+  const a = W.agent;
+  if (a.way) {
+    const qw = project(world(a.way.u, a.way.v, dispAt(a.way.u, a.way.v) + 0.01), B);
+    c.strokeStyle = "#ffc261"; c.lineWidth = 1.6 * s;
+    c.beginPath(); c.moveTo(qw.x - 7 * s, qw.y - 7 * s); c.lineTo(qw.x + 7 * s, qw.y + 7 * s); c.moveTo(qw.x + 7 * s, qw.y - 7 * s); c.lineTo(qw.x - 7 * s, qw.y + 7 * s); c.stroke();
+  }
+  ring(c, B, a.u, a.v, a.vision, "rgba(255,194,97,0.55)", null, s);
+  const qa = project(world(a.u, a.v, dispAt(a.u, a.v) + 0.02), B);
+  c.fillStyle = "rgba(10,12,20,0.7)"; c.beginPath(); c.arc(qa.x, qa.y, 9 * s, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#ffc261";
+  c.beginPath(); c.moveTo(qa.x, qa.y - 7 * s); c.lineTo(qa.x + 6 * s, qa.y); c.lineTo(qa.x, qa.y + 7 * s); c.lineTo(qa.x - 6 * s, qa.y); c.closePath(); c.fill();
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const statusEl = $("status");
+function setStatus(h) { statusEl.innerHTML = h; }
+function stats() {
+  let live = 0, stale = 0, wrong = 0, exp = 0;
+  for (let n = 0; n < G2; n++) {
+    if (vis[n] > 0.5) live++;
+    else if (explored[n]) { stale++; if (Math.abs(seenH[n] - trueH[n]) > 0.05) wrong++; }
+    if (explored[n]) exp++;
+  }
+  return { live: live / G2, stale: stale / G2, wrong: exp ? wrong / exp : 0, wrongAbs: wrong };
+}
+function updateUI() {
+  $("rTick").textContent = W.tick;
+  if (W.tick % 5 === 0 || !W.playing) {
+    const st = stats();
+    $("rLive").textContent = (st.live * 100).toFixed(1) + "%";
+    $("rStale").textContent = (st.stale * 100).toFixed(1) + "%";
+    const rw = $("rWrong");
+    if (W.lift) { rw.textContent = (st.wrong * 100).toFixed(1) + "%"; rw.className = "v" + (st.wrongAbs ? " bad" : ""); }
+    else { rw.textContent = "?"; rw.className = "v unk"; }
+  }
+  $("play").textContent = W.playing ? "Pause" : "Play";
+  $("legWrong").hidden = !W.lift;
+  if (logDirty) {
+    $("log").innerHTML = W.log.map(e => `<li class="${e.cls || ""}"><span class="t">${String(e.t).padStart(4, " ")}</span> ${e.text}</li>`).join("");
+    logDirty = false;
+  }
+}
+
+// ---------- scripted moments ----------
+const SEED = 7;
+const A = PLACES[0], Bp = PLACES[1];
+const SCENES = [
+  { title: "Scout and ship", quote: "“Add caching to the user API.”",
+    body: "You send the agent toward the feature. It only sees what is near it, so the map lights up around it and greys out behind it. When the tests pass where it stands, it ships." },
+  { title: "Move on", quote: "“Great. Now build the export endpoint.”",
+    body: "While the agent works elsewhere, a dependency upgrade lands on the cache code. Your map still shows it working, because that is how it looked when you left. Lift the fog to see." },
+  { title: "Leave a watch tower", quote: "“Ship it with a test.”",
+    body: "Same story, but the agent leaves a test behind when it ships. The tower keeps that ground in view, so the break shows up the moment it lands, not when a user finds it." },
+];
+function sceneScout() {
+  resetWorld(SEED);
+  W.agent.way = { u: 0.70, v: 0.33 };
+  log("You point the agent at the cache feature.");
+  W.onShip = () => setStatus(`<span class="ok">Tests pass. Shipped at tick ${W.tick}.</span> Look behind the agent: the ground it crossed is already grey.`);
+}
+function sceneMoveOn() {
+  W.onShip = null;
+  const shipT = W.tick;
+  W.agent.mode = "auto";
+  W.agent.way = { u: 0.30, v: 0.70 };
+  log("You send the agent to the export endpoint.");
+  W.scripted.push({ at: shipT + 150, done: false, fn: () => {
+    W.events.push({ u: A.u + 0.01, v: A.v, r: 0.06, amp: 0.48, t0: W.tick, dur: 30, k: 0, label: "dependency upgrade" });
+  } });
+  W.scripted.push({ at: shipT + 330, done: false, fn: () => {
+    if (!W.towers.length) setStatus(`<span class="old">Your map says the cache feature works.</span> It broke ${W.tick - shipT - 150} ticks ago, and nothing you can see says so. Lift the fog.`);
+  } });
+}
+const STORY = [
+  { setup: [], run: () => { sceneScout(); } },
+  { setup: [0], run: () => { sceneMoveOn(); } },
+  { setup: [], run: () => { sceneScout(); W.autoTest = true; W.onShip = b => { setStatus(`<span class="ok">Shipped with a test.</span> A tower now watches the cache feature. The agent moves on by itself in a moment.`); W.scripted.push({ at: W.tick + 36, done: false, fn: () => { if (state.scene === 2) sceneMoveOn(); } }); }; } },
+];
+const state = { scene: -1 };
+function fastForward(untilFn, max) { for (let i = 0; i < max && !untilFn(); i++) step(); }
+function playScene(i) {
+  state.scene = i;
+  W.lift = false; $("lift").checked = false;
+  W.churn = false; $("churn").checked = false;
+  if (i === 1) { sceneScout(); fastForward(() => W.bases.length > 0, 3000); }
+  STORY[i].run();
+  W.playing = true;
+  markScene(i);
+  meshDirty = true; dirty = true; logDirty = true;
+  updateUI();
+}
+const scenesEl = $("scenes");
+SCENES.forEach((sc, i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.type = "button"; b.className = "scene"; b.id = "scene-" + (i + 1); b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">0${i + 1}</span><span class="t"></span><span class="q"></span><span class="b" hidden></span>`;
+  b.querySelector(".t").textContent = sc.title; b.querySelector(".q").textContent = sc.quote; b.querySelector(".b").textContent = sc.body;
+  b.addEventListener("click", () => playScene(i));
+  li.appendChild(b); scenesEl.appendChild(li);
+});
+function markScene(i) {
+  scenesEl.querySelectorAll(".scene").forEach((b, j) => { b.setAttribute("aria-pressed", String(j === i)); b.querySelector(".b").hidden = j !== i; });
+}
+
+$("play").addEventListener("click", () => { W.playing = !W.playing; updateUI(); });
+$("tower").addEventListener("click", () => {
+  markScene(-1); state.scene = -1;
+  placeTower(W.agent.u, W.agent.v);
+  setStatus("A test now watches where the agent stands. Send the agent on and the tower keeps looking.");
+  dirty = true; updateUI();
+});
+$("reset").addEventListener("click", () => {
+  markScene(-1); state.scene = -1;
+  resetWorld((Math.random() * 1e6) | 0);
+  W.churn = $("churn").checked;
+  setStatus("A new map, all fog. Click the map to send the agent, or let it scout on its own.");
+  meshDirty = true; updateUI();
+});
+$("lift").addEventListener("change", e => {
+  W.lift = e.target.checked; meshDirty = true; dirty = true;
+  if (W.lift) setStatus("The fog is lifted. Red marks ground your map remembers wrongly: it changed after anyone last looked.");
+  updateUI();
+});
+$("churn").addEventListener("change", e => { W.churn = e.target.checked; setStatus(W.churn ? "Teammates now merge changes every so often, somewhere on the map. You'll only see the ones in view." : "No more background merges."); });
+$("fast").addEventListener("change", e => { W.fast = e.target.checked; });
+
+let drag = null;
+glCanvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false }; glCanvas.setPointerCapture(e.pointerId); });
+glCanvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; glCanvas.classList.add("dragging"); }
+  if (drag.moved) { cam.yaw = drag.yaw - dx * 0.008; cam.pitch = clamp(drag.pitch + dy * 0.006, 0.35, 1.45); dirty = true; }
+});
+glCanvas.addEventListener("pointerup", e => {
+  if (drag && !drag.moved) {
+    const r = glCanvas.getBoundingClientRect();
+    const p = pick(e.clientX - r.left, e.clientY - r.top);
+    if (p) {
+      markScene(-1); state.scene = -1;
+      W.agent.way = p; W.agent.mode = "auto"; W.agent.wander = null;
+      setStatus("The agent heads there, then scouts downhill from what it can see.");
+      W.playing = true; dirty = true; updateUI();
+    }
+  }
+  drag = null; glCanvas.classList.remove("dragging");
+});
+glCanvas.addEventListener("pointercancel", () => { drag = null; glCanvas.classList.remove("dragging"); });
+glCanvas.addEventListener("wheel", e => { e.preventDefault(); cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 1.8, 6); dirty = true; }, { passive: false });
+
+function resize() {
+  const r = glCanvas.getBoundingClientRect();
+  CW = Math.max(1, r.width); CH = Math.max(1, r.height);
+  const dpr = window.devicePixelRatio || 1;
+  glCanvas.width = Math.round(CW * Math.min(dpr, 1.5)); glCanvas.height = Math.round(CH * Math.min(dpr, 1.5));
+  ODPR = Math.min(dpr, 2); ov.width = Math.round(CW * ODPR); ov.height = Math.round(CH * ODPR);
+  dirty = true;
+}
+let acc = 0, last = 0;
+function frame(now) {
+  const dt = last ? Math.min(100, now - last) : 16; last = now;
+  if (W.playing) {
+    acc += dt * (W.fast ? 3 : 1);
+    let n = 0;
+    while (acc >= 25 && n < 12) { step(); acc -= 25; n++; }
+    if (n) updateUI();
+  }
+  const B = basis();
+  if (gl && (meshDirty || dirty)) {
+    if (meshDirty) { uploadMesh(); meshDirty = false; }
+    gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    gl.clearColor(0.039, 0.047, 0.078, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(uVP, false, viewProj(B));
+    gl.drawElements(gl.TRIANGLES, nIdx, gl.UNSIGNED_SHORT, 0);
+  } else if (!gl) buildDisplay();
+  renderOverlay(B);
+  dirty = false;
+  requestAnimationFrame(frame);
+}
+
+if (!gl) $("nogl").hidden = false;
+else {
+  try { initGL(); } catch (err) { console.error(err); $("nogl").hidden = false; $("nogl").textContent = "The terrain shader failed to compile in this browser."; }
+}
+new ResizeObserver(resize).observe(glCanvas);
+resize();
+// first frame: moment 1 already played out, so the page opens on a map with a lit trail and grey memory
+sceneScout(); fastForward(() => W.bases.length > 0, 3000); for (let i = 0; i < 60; i++) step();
+markScene(0); state.scene = 0;
+W.playing = false;
+setStatus(`<span class="ok">Shipped the cache feature at tick ${W.bases.length ? W.bases[0].t : "?"}.</span> The ground the agent crossed is already grey. Press Play, or pick a moment.`);
+updateUI();
+requestAnimationFrame(frame);
+window.__ls = { W, step, playScene, stats, fastForward, sceneScout, sceneMoveOn, hAt, trueH, seenH, explored };
+})();
+</script>
