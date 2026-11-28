@@ -1,0 +1,1113 @@
+<title>Steering Through Fog</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: same system as Program Space. A narrative rail on the left drives a raymarched cube on the right; on phones the cube sits between the intro and the rail. */
+:root {
+  --ink: #0a0c14;
+  --panel: #11151f;
+  --line: #262c40;
+  --fg: #e9e7f2;
+  --muted: #9a9db5;
+  --fog: #8fd3ff;
+  --mist: #5d6478;
+  --ember: #e6612a;
+  --amber: #ffc261;
+  --pass: #8ff0c4;
+  --fail: #ff7a8a;
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ink); color: var(--fg); }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap {
+  max-width: 1340px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro stage" "rail stage";
+  gap: 26px 36px;
+  align-items: start;
+}
+.intro { grid-area: intro; min-width: 0; }
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 26px; min-width: 0; }
+
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0;
+}
+h1 {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: clamp(32px, 4vw, 46px);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  margin: 6px 0 0;
+  text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--mist); }
+.lede { margin: 14px 0 0; max-width: 62ch; }
+.lede .mistword { color: #b7bdd0; }
+.lede .glowword { color: var(--amber); }
+h2 {
+  font-family: var(--f-mono);
+  font-weight: 500;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+.scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.scene {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr);
+  gap: 2px 10px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--fg);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 10px 12px 10px 10px;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.scene:hover { background: var(--panel); }
+.scene[aria-pressed="true"] { background: var(--panel); border-color: var(--line); }
+.scene .n { grid-row: 1 / span 3; font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.scene[aria-pressed="true"] .n { color: var(--amber); }
+.scene .t { font-family: var(--f-display); font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.scene .q { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+.scene .b { font-size: 14px; line-height: 1.5; margin-top: 6px; }
+
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field output { font-family: var(--f-mono); font-size: 13px; color: var(--amber); font-variant-numeric: tabular-nums; }
+.field .hint { font-size: 12.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 12px; }
+input[type="range"] { width: 100%; accent-color: var(--amber); }
+#scrub { accent-color: #d9dceb; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 5px 11px 5px 8px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.chip input { accent-color: var(--amber); margin: 0; }
+.chip.tests { border-color: color-mix(in srgb, var(--pass) 45%, var(--line)); }
+.chip.tests input { accent-color: var(--pass); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.act {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 8px 14px;
+  cursor: pointer;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg);
+}
+button.act.primary { background: var(--pass); border-color: var(--pass); color: #06180f; min-width: 6.2em; }
+button.act.ship { border-color: color-mix(in srgb, var(--fail) 55%, var(--line)); }
+button.act:hover { filter: brightness(1.08); }
+button.act:disabled { opacity: 0.45; cursor: default; filter: none; }
+:focus-visible { outline: 2px solid var(--fog); outline-offset: 2px; }
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.stat .k { font-size: 12.5px; color: var(--muted); }
+.stat .v { font-family: var(--f-mono); font-size: 17px; font-variant-numeric: tabular-nums; }
+.v.ok { color: var(--pass); }
+.v.bad { color: var(--fail); }
+.v.unk { color: var(--mist); }
+.status { font-size: 14px; min-height: 4.4em; margin: 0; }
+.status .ok { color: var(--pass); }
+.status .bad { color: var(--fail); }
+.status .steer { color: var(--amber); }
+
+.stage {
+  grid-area: stage;
+  position: sticky;
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#gl { touch-action: none; cursor: crosshair; }
+#gl.dragging { cursor: grabbing; }
+#ov { pointer-events: none; }
+.legend {
+  position: absolute;
+  left: 14px; top: 14px;
+  display: flex; flex-direction: column; gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  padding: 10px 12px;
+  border-radius: 8px;
+}
+.legend .row { display: flex; align-items: center; gap: 8px; }
+.legend .ramp { width: 92px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #fff7db 0%, #ffc261 14%, #e6612a 36%, #801f57 62%, #21123d 100%); }
+.legend .ends { display: flex; justify-content: space-between; width: 92px; font-family: var(--f-mono); font-size: 10.5px; }
+.legend .mistsw { width: 14px; height: 14px; border-radius: 3px; background: repeating-linear-gradient(135deg, #2b3040 0 3px, #3a4054 3px 6px); }
+.legend .arrow { width: 16px; height: 2px; border-radius: 1px; position: relative; }
+.legend .arrow::after { content: ""; position: absolute; right: -2px; top: -3px; border: 4px solid transparent; border-left-color: inherit; border-left: 5px solid currentColor; }
+.legend .a-f { background: var(--pass); color: var(--pass); }
+.legend .a-p { background: var(--fog); color: var(--fog); }
+.legend .a-s { background: var(--amber); color: var(--amber); }
+.hintbar {
+  position: absolute; right: 14px; bottom: 12px;
+  font-family: var(--f-mono); font-size: 11px; color: var(--muted);
+  pointer-events: none; text-align: right;
+}
+.nogl { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+
+.notes { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.notes p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.notes p strong { color: var(--fg); font-weight: 600; }
+
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "intro" "stage" "rail"; gap: 22px; }
+  .stage { position: relative; top: 0; max-height: 78vh; }
+}
+@media (max-width: 480px) {
+  .legend { font-size: 11px; padding: 8px 10px; left: 8px; top: 8px; gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene { transition: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Program Space, part two</p>
+    <h1>Steering Through <em>Fog</em></h1>
+    <p class="lede">Part one showed where a single answer lands. Real work is a path: the agent takes a step, runs the tests and takes another. Nobody can see the landscape when it starts, not you and not the model. Each run <span class="glowword">lights up</span> a little of it. Everything else stays in <span class="mistword">fog</span>, and some walls only show up after you ship.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="gl" aria-label="Volumetric cube of program space covered in fog. A path of agent steps lights up the loss landscape around it. Click to steer, drag to rotate."></canvas>
+    <canvas id="ov" aria-hidden="true"></canvas>
+    <div class="legend" aria-hidden="true">
+      <div class="row"><span class="ramp"></span><span>loss</span></div>
+      <div class="ends"><span>works</span><span>broken</span></div>
+      <div class="row"><span class="mistsw"></span><span>not yet known</span></div>
+      <div class="row"><span class="arrow a-f"></span><span>test feedback</span></div>
+      <div class="row"><span class="arrow a-p"></span><span>model's pull</span></div>
+      <div class="row"><span class="arrow a-s"></span><span>your steer</span></div>
+    </div>
+    <div class="hintbar">click to steer &middot; drag to rotate &middot; scroll to zoom</div>
+    <div class="nogl" id="nogl" hidden>This view needs WebGL 2, which this browser didn't provide.</div>
+  </div>
+
+  <div class="rail">
+    <section>
+      <h2>One task, four moments</h2>
+      <ol class="scenes" id="scenes"></ol>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="actions">
+        <button class="act primary" id="run" type="button">Run</button>
+        <button class="act" id="step" type="button">Step</button>
+        <button class="act ship" id="ship" type="button">Ship it</button>
+        <button class="act" id="reset" type="button">New start</button>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="scrub">Timeline</label>
+          <output id="scrubOut" for="scrub">step 0 of 0</output>
+        </div>
+        <input type="range" id="scrub" min="0" max="0" value="0">
+        <div class="hint"><span>drag back to revert, then run to branch</span></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="k">Tests</div><div class="v" id="rTests">&ndash;</div></div>
+        <div class="stat"><div class="k">Actually</div><div class="v unk" id="rTrue">unknown</div></div>
+        <div class="stat"><div class="k">Space seen</div><div class="v" id="rSeen">0%</div></div>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="ctx">Context for the first draft</label>
+          <output id="ctxOut" for="ctx">5%</output>
+        </div>
+        <input type="range" id="ctx" min="0" max="100" value="5">
+        <div class="hint"><span>one line</span><span>spec, code, examples</span></div>
+      </div>
+      <div class="toggles">
+        <label class="chip tests"><input type="checkbox" id="hiddenTest"> Tests cover concurrent writes</label>
+        <label class="chip"><input type="checkbox" id="truth"> Lift the fog</label>
+        <label class="chip"><input type="checkbox" id="arrows" checked> Arrows</label>
+      </div>
+    </section>
+
+    <section class="notes">
+      <h2>How to read it</h2>
+      <p><strong>The fog is what nobody knows yet.</strong> A test run only tells you about the code you actually ran, so the light follows the path. The model can't see through the fog any better than you can.</p>
+      <p><strong>Three things move each step.</strong> Test feedback points downhill from where the agent stands. The model's pull drags it toward what it finds plausible. Your steer carries what you know and it doesn't.</p>
+      <p><strong>Reverting the code doesn't revert what you learned.</strong> Drag the timeline back and run again: the path branches, and the lit region stays.</p>
+      <p><strong>Passing tests measure what the tests cover.</strong> The rest stays in fog until something lights it up, and that something is often production.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+// ---------- fields ----------
+const PASS = 0.15;
+const T_MEANT = [0.42, -0.22, 0.30];
+const D_COMMON = [-0.12, 0.10, -0.06];
+const MID = [-0.05, 0.05, 0.05];
+const BASINS = [
+  { c: T_MEANT,  s: [0.30, 0.24, 0.34], floor: 0.0,  label: "what you meant" },
+  { c: [-0.58, 0.52, -0.46], s: [0.12, 0.12, 0.13], floor: 0.0, label: "another valid solution" },
+  { c: D_COMMON, s: [0.27, 0.25, 0.26], floor: 0.30, label: "the common answer" },
+  { c: [0.62, 0.58, -0.30],  s: [0.09, 0.10, 0.09], floor: 0.44 },
+  { c: [-0.62, -0.56, 0.52], s: [0.10, 0.09, 0.09], floor: 0.44 },
+  { c: [0.12, -0.66, -0.62], s: [0.09, 0.09, 0.10], floor: 0.46 },
+  { c: [-0.36, 0.62, 0.58],  s: [0.08, 0.09, 0.09], floor: 0.42 },
+];
+
+function hash3(x, y, z) {
+  let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1) ^ Math.imul(z, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  h ^= h >>> 16;
+  return (h >>> 0) / 4294967295;
+}
+const fade = t => t * t * (3 - 2 * t);
+function vnoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = fade(x - xi), yf = fade(y - yi), zf = fade(z - zi);
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(
+    l(l(hash3(xi, yi, zi), hash3(xi + 1, yi, zi), xf), l(hash3(xi, yi + 1, zi), hash3(xi + 1, yi + 1, zi), xf), yf),
+    l(l(hash3(xi, yi, zi + 1), hash3(xi + 1, yi, zi + 1), xf), l(hash3(xi, yi + 1, zi + 1), hash3(xi + 1, yi + 1, zi + 1), xf), yf),
+    zf);
+}
+function fbm(x, y, z, oct) {
+  let a = 0.5, f = 1, s = 0, n = 0;
+  for (let i = 0; i < oct; i++) { s += a * (vnoise(x * f, y * f, z * f) * 2 - 1); n += a; a *= 0.5; f *= 2.03; }
+  return s / n;
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const scale = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const len = a => Math.hypot(a[0], a[1], a[2]);
+const norm = a => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const clipLen = (a, m) => { const l = len(a); return l > m ? scale(a, m / l) : a; };
+const lerp = (a, b, t) => a + (b - a) * t;
+const lerp3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+// what the tests measure
+function lossTests(x, y, z) {
+  const n = fbm(x * 1.25 + 3.1, y * 1.25 - 0.7, z * 1.25 + 1.9, 4);
+  const base = 0.70 + 0.24 * n + 0.07 * (x * x + y * y + z * z);
+  const w = fbm(x * 2.6 + 7.3, y * 2.6 + 1.1, z * 2.6 - 4.2, 2);
+  let L = base;
+  for (const b of BASINS) {
+    const dx = (x - b.c[0]) / b.s[0], dy = (y - b.c[1]) / b.s[1], dz = (z - b.c[2]) / b.s[2];
+    const d2 = (dx * dx + dy * dy + dz * dz) * (1 + 0.45 * w);
+    const lb = b.floor + (base - b.floor) * (1 - Math.exp(-d2));
+    if (lb < L) L = lb;
+  }
+  L += 0.08 * fbm(x * 5.1 - 2.0, y * 5.1 + 4.0, z * 5.1, 2) * L;
+  return clamp(L, 0, 1);
+}
+// the requirement nobody wrote down: concurrent writes break the half of the basin nearest the common answer
+const U_WALL = norm(sub(D_COMMON, T_MEANT));
+function hiddenTerm(x, y, z) {
+  const p = [x - T_MEANT[0], y - T_MEANT[1], z - T_MEANT[2]];
+  const side = dot(p, U_WALL);
+  const wall = 1 / (1 + Math.exp(-(side + 0.02) / 0.035));
+  const bump = Math.exp(-dot(p, p) / (2 * 0.32 * 0.32));
+  return 0.55 * wall * bump;
+}
+const lossTrue = (x, y, z) => clamp(lossTests(x, y, z) + hiddenTerm(x, y, z), 0, 1);
+
+function mixture(t) {
+  t = clamp(t, 0, 1);
+  const e = 1 - Math.pow(1 - t, 2.2);
+  const wG = 0.85 * Math.pow(1 - t, 1.8), wT = 0.15 + 0.85 * t, sum = wG + wT;
+  return [
+    { c: D_COMMON, s: 0.10, w: wG / sum },
+    { c: lerp3(MID, T_MEANT, e), s: lerp(0.34, 0.05, Math.pow(t, 0.55)), w: wT / sum },
+  ];
+}
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function gauss(rng) {
+  const u = Math.max(1e-9, rng()), v = rng();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}
+const inCube = p => Math.abs(p[0]) < 0.95 && Math.abs(p[1]) < 0.95 && Math.abs(p[2]) < 0.95;
+function sampleMix(mix, rng) {
+  for (let i = 0; i < 50; i++) {
+    const m = rng() < mix[0].w ? mix[0] : mix[1];
+    const p = [m.c[0] + m.s * gauss(rng), m.c[1] + m.s * gauss(rng), m.c[2] + m.s * gauss(rng)];
+    if (inCube(p)) return p;
+  }
+  return mix[1].c.slice();
+}
+function grad(f, p) {
+  const h = 0.015;
+  return [
+    (f(p[0] + h, p[1], p[2]) - f(p[0] - h, p[1], p[2])) / (2 * h),
+    (f(p[0], p[1] + h, p[2]) - f(p[0], p[1] - h, p[2])) / (2 * h),
+    (f(p[0], p[1], p[2] + h) - f(p[0], p[1], p[2] - h)) / (2 * h),
+  ];
+}
+
+// ---------- world state ----------
+const VOX = 64, VOX3 = VOX * VOX * VOX;
+const dyn = new Uint8Array(VOX3 * 2); // R: known, G: hidden requirement revealed
+const state = {
+  ctx: 0.05, rng: mulberry32(1), traj: [], cur: -1, running: false, runLeft: 0,
+  hiddenTest: false, truth: false, arrows: true, steer: null, steers: 0, ships: [],
+  scene: -1, story: null,
+};
+let dirty = true, dynDirty = true;
+
+function reveal(p, sigma, ch) {
+  const r = sigma * 3;
+  const toI = v => Math.floor(((v + 1) / 2) * VOX);
+  const x0 = clamp(toI(p[0] - r), 0, VOX - 1), x1 = clamp(toI(p[0] + r), 0, VOX - 1);
+  const y0 = clamp(toI(p[1] - r), 0, VOX - 1), y1 = clamp(toI(p[1] + r), 0, VOX - 1);
+  const z0 = clamp(toI(p[2] - r), 0, VOX - 1), z1 = clamp(toI(p[2] + r), 0, VOX - 1);
+  const k = 1 / (2 * sigma * sigma);
+  for (let z = z0; z <= z1; z++) {
+    const dz = ((z + 0.5) / VOX) * 2 - 1 - p[2];
+    for (let y = y0; y <= y1; y++) {
+      const dy = ((y + 0.5) / VOX) * 2 - 1 - p[1];
+      for (let x = x0; x <= x1; x++) {
+        const dx = ((x + 0.5) / VOX) * 2 - 1 - p[0];
+        const v = Math.round(255 * Math.exp(-(dx * dx + dy * dy + dz * dz) * k));
+        const i = ((z * VOX + y) * VOX + x) * 2 + ch;
+        if (v > dyn[i]) dyn[i] = v;
+      }
+    }
+  }
+  dynDirty = true;
+}
+function dynAt(p, ch) {
+  const i = q => clamp(Math.floor(((q + 1) / 2) * VOX), 0, VOX - 1);
+  return dyn[((i(p[2]) * VOX + i(p[1])) * VOX + i(p[0])) * 2 + ch] / 255;
+}
+function seenFraction() {
+  let k = 0;
+  for (let i = 0; i < VOX3; i++) if (dyn[i * 2] > 128) k++;
+  return k / VOX3;
+}
+
+const testsLoss = p => (state.hiddenTest ? lossTrue : lossTests)(p[0], p[1], p[2]);
+const head = () => state.traj[state.cur];
+
+function resetWorld(seed, ctx) {
+  state.rng = mulberry32(seed);
+  state.ctx = ctx;
+  dyn.fill(0);
+  state.traj = []; state.cur = -1; state.running = false;
+  state.hiddenTest = false; state.steer = null; state.steers = 0; state.ships = [];
+  const p0 = sampleMix(mixture(ctx), state.rng);
+  pushPoint(p0, { f: [0, 0, 0], m: [0, 0, 0], s: [0, 0, 0] });
+  dynDirty = true; dirty = true;
+}
+function pushPoint(p, comps) {
+  if (state.cur < state.traj.length - 1) state.traj = state.traj.slice(0, state.cur + 1); // branch
+  state.traj.push({ p, Lt: lossTests(p[0], p[1], p[2]), Ltrue: lossTrue(p[0], p[1], p[2]), Lk: testsLoss(p), comps });
+  state.cur = state.traj.length - 1;
+  reveal(p, 0.09, 0);
+}
+
+// one agent iteration: propose an edit, run the tests at the new program
+function agentStep() {
+  const x = head().p;
+  const rng = state.rng;
+  const f = testsLoss;
+  const g = grad((a, b, c) => f([a, b, c]), x);
+  const F = clipLen(scale(g, -0.5), 1.2);
+  const mix = mixture(state.ctx);
+  let pv = [0, 0, 0];
+  for (const m of mix) pv = add(pv, scale(sub(m.c, x), m.w));
+  const M = scale(clipLen(scale(pv, 2.2), 1), 0.45);
+  let S = [0, 0, 0];
+  if (state.steer) {
+    const to = sub(state.steer.target, x);
+    // a steer is added context: a strong kick that settles to a lasting pull until the path gets there
+    S = scale(norm(to), state.steer.k);
+    state.steer.k = Math.max(0.9, state.steer.k * 0.95);
+    state.steer.left--;
+    if (state.steer.left <= 0 || len(to) < 0.12) state.steer = null;
+  }
+  const N = [0.35 * gauss(rng), 0.35 * gauss(rng), 0.35 * gauss(rng)];
+  const dir = add(add(add(F, M), S), N);
+  const Lnow = f(x);
+  const stepLen = 0.022 + 0.05 * Lnow;
+  const p = add(x, scale(norm(dir), stepLen)).map(v => clamp(v, -0.95, 0.95));
+  pushPoint(p, { f: F, m: M, s: S });
+  return head().Lk < PASS;
+}
+
+// ---------- WebGL ----------
+const glCanvas = document.getElementById("gl");
+const ov = document.getElementById("ov");
+const octx = ov.getContext("2d");
+const gl = glCanvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false });
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const VS = `#version 300 es
+in vec2 aPos; void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+uniform sampler3D uStatic;
+uniform sampler3D uDyn;
+uniform vec3 uCam, uRight, uUp, uFwd;
+uniform float uTanHalf, uAspect, uTruth;
+uniform vec2 uRes;
+out vec4 o;
+
+vec3 ramp(float l){
+  vec3 a=vec3(1.00,0.97,0.86), b=vec3(1.00,0.76,0.38), c=vec3(0.90,0.38,0.16), d=vec3(0.50,0.12,0.34), e=vec3(0.13,0.07,0.24);
+  if(l<0.14) return mix(a,b,l/0.14);
+  if(l<0.36) return mix(b,c,(l-0.14)/0.22);
+  if(l<0.62) return mix(c,d,(l-0.36)/0.26);
+  return mix(d,e,clamp((l-0.62)/0.30,0.0,1.0));
+}
+bool box(vec3 ro, vec3 rd, out float t0, out float t1){
+  vec3 inv = 1.0/rd;
+  vec3 a = (-1.0-ro)*inv, b = (1.0-ro)*inv;
+  vec3 mn = min(a,b), mx = max(a,b);
+  t0 = max(max(mn.x,mn.y),mn.z);
+  t1 = min(min(mx.x,mx.y),mx.z);
+  return t1 > max(t0, 0.0);
+}
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)))*43758.5453); }
+
+void main(){
+  vec2 uv = (gl_FragCoord.xy/uRes)*2.0-1.0;
+  vec3 rd = normalize(uFwd + uv.x*uTanHalf*uAspect*uRight + uv.y*uTanHalf*uUp);
+  float vig = 1.0 - 0.35*dot(uv,uv);
+  vec3 bg = vec3(0.039,0.047,0.078) * (0.75 + 0.45*vig);
+  float t0, t1;
+  if(!box(uCam, rd, t0, t1)){ o = vec4(bg,1.0); return; }
+  t0 = max(t0, 0.0);
+  const float dt = 0.018;
+  float t = t0 + dt*hash(gl_FragCoord.xy);
+  vec3 col = vec3(0.0);
+  float T = 1.0;
+  for(int i=0; i<200; i++){
+    if(t > t1 || T < 0.01) break;
+    vec3 q = (uCam + rd*t)*0.5 + 0.5;
+    vec4 S = texture(uStatic, q);
+    vec2 K = texture(uDyn, q).rg;
+    float known = max(K.x, uTruth);
+    float hid = max(K.y, uTruth);
+    float L = mix(S.r, S.g, hid);
+    float core = pow(clamp(1.0 - L/0.62, 0.0, 1.0), 2.4);
+    float d = abs(fract(L*10.0+0.5)-0.5);
+    float shell = smoothstep(0.04, 0.0, d) * smoothstep(0.86, 0.4, L);
+    float low = smoothstep(0.86, 0.5, L);
+    float sL = known * (core*26.0 + low*1.6 + shell*3.2 + 0.22);
+    vec3 cL = ramp(L) * (0.5 + 1.3*core + 0.35*low + 0.9*shell);
+    float unk = 1.0 - known;
+    float sU = unk * (0.30 + 1.1*S.b*S.b);
+    vec3 cU = vec3(0.16,0.18,0.24) * (0.8 + 0.5*S.b);
+    float s = sL + sU;
+    if(s > 0.0){
+      float a = 1.0 - exp(-s*dt);
+      vec3 c = (cL*sL + cU*sU)/s;
+      col += T*a*c;
+      T *= 1.0 - a;
+    }
+    t += dt;
+  }
+  col += T*bg;
+  o = vec4(col, 1.0);
+}`;
+
+let U = {}, dynTex = null;
+function initGL() {
+  const sh = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, "aPos");
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ["uStatic", "uDyn", "uCam", "uRight", "uUp", "uFwd", "uTanHalf", "uAspect", "uTruth", "uRes"]) U[n] = gl.getUniformLocation(prog, n);
+
+  const data = new Uint8Array(VOX3 * 4);
+  let i = 0;
+  for (let z = 0; z < VOX; z++) {
+    const pz = ((z + 0.5) / VOX) * 2 - 1;
+    for (let y = 0; y < VOX; y++) {
+      const py = ((y + 0.5) / VOX) * 2 - 1;
+      for (let x = 0; x < VOX; x++) {
+        const px = ((x + 0.5) / VOX) * 2 - 1;
+        const lt = lossTests(px, py, pz);
+        data[i++] = Math.round(lt * 255);
+        data[i++] = Math.round(clamp(lt + hiddenTerm(px, py, pz), 0, 1) * 255);
+        data[i++] = Math.round(clamp(fbm(px * 2.2 + 11.0, py * 2.2 - 5.0, pz * 2.2 + 2.0, 3) * 0.9 + 0.5, 0, 1) * 255);
+        data[i++] = 255;
+      }
+    }
+  }
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  const mk = (unit, ifmt, fmt, arr) => {
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_3D, tex);
+    gl.texImage3D(gl.TEXTURE_3D, 0, ifmt, VOX, VOX, VOX, 0, fmt, gl.UNSIGNED_BYTE, arr);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    for (const w of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T, gl.TEXTURE_WRAP_R]) gl.texParameteri(gl.TEXTURE_3D, w, gl.CLAMP_TO_EDGE);
+    return tex;
+  };
+  mk(0, gl.RGBA8, gl.RGBA, data);
+  dynTex = mk(1, gl.RG8, gl.RG, dyn);
+  gl.uniform1i(U.uStatic, 0);
+  gl.uniform1i(U.uDyn, 1);
+}
+function uploadDyn() {
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_3D, dynTex);
+  gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, VOX, VOX, VOX, gl.RG, gl.UNSIGNED_BYTE, dyn);
+}
+
+// ---------- camera ----------
+const cam = { yaw: 0.95, pitch: 0.34, dist: 4.1 };
+const TAN_HALF = Math.tan((42 * Math.PI) / 360);
+function basis() {
+  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+  const pos = [cam.dist * cp * Math.sin(cam.yaw), cam.dist * sp, cam.dist * cp * Math.cos(cam.yaw)];
+  const fwd = norm(scale(pos, -1));
+  const right = norm(cross(fwd, [0, 1, 0]));
+  const up = cross(right, fwd);
+  return { pos, fwd, right, up };
+}
+let W = 1, H = 1, ODPR = 1;
+function project(p, B) {
+  const v = sub(p, B.pos);
+  const z = dot(v, B.fwd);
+  const x = dot(v, B.right) / (z * TAN_HALF * (W / H));
+  const y = dot(v, B.up) / (z * TAN_HALF);
+  return { x: ((x + 1) / 2) * ov.width, y: ((1 - y) / 2) * ov.height, z };
+}
+function unprojectToHeadPlane(cx, cy) {
+  const B = basis();
+  const nx = (cx / W) * 2 - 1, ny = 1 - (cy / H) * 2;
+  const rd = norm(add(add(B.fwd, scale(B.right, nx * TAN_HALF * (W / H))), scale(B.up, ny * TAN_HALF)));
+  const h = head() ? head().p : [0, 0, 0];
+  const t = dot(sub(h, B.pos), B.fwd) / dot(rd, B.fwd);
+  return add(B.pos, scale(rd, t)).map(v => clamp(v, -0.95, 0.95));
+}
+
+// ---------- drawing ----------
+function resize() {
+  const r = glCanvas.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  const dpr = window.devicePixelRatio || 1;
+  const g = Math.min(dpr, 1.25);
+  glCanvas.width = Math.round(W * g); glCanvas.height = Math.round(H * g);
+  ODPR = Math.min(dpr, 2);
+  ov.width = Math.round(W * ODPR); ov.height = Math.round(H * ODPR);
+  dirty = true;
+}
+function renderGL(B) {
+  if (dynDirty) { uploadDyn(); dynDirty = false; }
+  gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+  gl.uniform3fv(U.uCam, B.pos); gl.uniform3fv(U.uRight, B.right);
+  gl.uniform3fv(U.uUp, B.up); gl.uniform3fv(U.uFwd, B.fwd);
+  gl.uniform1f(U.uTanHalf, TAN_HALF); gl.uniform1f(U.uAspect, W / H);
+  gl.uniform1f(U.uTruth, state.truth ? 1 : 0);
+  gl.uniform2f(U.uRes, glCanvas.width, glCanvas.height);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+const CORNERS = [];
+for (let i = 0; i < 8; i++) CORNERS.push([i & 1 ? 1 : -1, i & 2 ? 1 : -1, i & 4 ? 1 : -1]);
+const EDGES = [];
+for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) { const d = a ^ b; if (d === 1 || d === 2 || d === 4) EDGES.push([a, b]); }
+
+function arrow(c, from, to, color, w, s) {
+  const dx = to.x - from.x, dy = to.y - from.y, l = Math.hypot(dx, dy);
+  if (l < 3 * s) return;
+  const ux = dx / l, uy = dy / l, hl = Math.min(9 * s, l * 0.5);
+  c.strokeStyle = color; c.fillStyle = color; c.lineWidth = w;
+  c.beginPath(); c.moveTo(from.x, from.y); c.lineTo(to.x - ux * hl * 0.6, to.y - uy * hl * 0.6); c.stroke();
+  c.beginPath();
+  c.moveTo(to.x, to.y);
+  c.lineTo(to.x - ux * hl - uy * hl * 0.45, to.y - uy * hl + ux * hl * 0.45);
+  c.lineTo(to.x - ux * hl + uy * hl * 0.45, to.y - uy * hl - ux * hl * 0.45);
+  c.closePath(); c.fill();
+}
+function label(c, q, text, s, color, lowerLeft) {
+  c.font = `${11.5 * s}px "IBM Plex Mono", ui-monospace, monospace`;
+  c.textBaseline = "middle";
+  const tw = c.measureText(text).width;
+  const sx = lowerLeft ? -1 : 1;
+  const dx = 16 * s * sx, dy = (lowerLeft ? 15 : -15) * s;
+  c.strokeStyle = "rgba(233,231,242,0.5)"; c.lineWidth = 1 * s;
+  c.beginPath(); c.moveTo(q.x + 2 * s * sx, q.y + (lowerLeft ? 2 : -2) * s); c.lineTo(q.x + dx, q.y + dy); c.lineTo(q.x + dx + 6 * s * sx, q.y + dy); c.stroke();
+  const bx = lowerLeft ? q.x + dx - 8 * s - (tw + 10 * s) : q.x + dx + 8 * s;
+  c.fillStyle = "rgba(10,12,20,0.75)";
+  c.fillRect(bx, q.y + dy - 9 * s, tw + 10 * s, 18 * s);
+  c.fillStyle = color || "rgba(233,231,242,0.92)";
+  c.fillText(text, bx + 5 * s, q.y + dy + 0.5 * s);
+}
+
+function renderOverlay(B) {
+  const c = octx, s = ODPR;
+  c.clearRect(0, 0, ov.width, ov.height);
+  const P = CORNERS.map(p => project(p, B));
+  const zs = P.map(p => p.z), zmin = Math.min(...zs), zmax = Math.max(...zs);
+  c.lineWidth = 1 * s;
+  for (const [a, b] of EDGES) {
+    const k = 1 - ((P[a].z + P[b].z) / 2 - zmin) / (zmax - zmin || 1);
+    c.strokeStyle = `rgba(170,180,215,${0.08 + 0.26 * k})`;
+    c.beginPath(); c.moveTo(P[a].x, P[a].y); c.lineTo(P[b].x, P[b].y); c.stroke();
+  }
+
+  // basin names appear only once that region has been seen
+  for (const b of BASINS) {
+    if (!b.label) continue;
+    if (!state.truth && dynAt(b.c, 0) < 0.6) continue;
+    label(c, project(b.c, B), b.label, s);
+  }
+
+  const tr = state.traj;
+  if (tr.length) {
+    const Q = tr.map(t => project(t.p, B));
+    // abandoned future after a rewind
+    if (state.cur < tr.length - 1) {
+      c.save(); c.setLineDash([3 * s, 4 * s]);
+      c.strokeStyle = "rgba(200,205,225,0.28)"; c.lineWidth = 1.2 * s;
+      c.beginPath(); c.moveTo(Q[state.cur].x, Q[state.cur].y);
+      for (let i = state.cur + 1; i < tr.length; i++) c.lineTo(Q[i].x, Q[i].y);
+      c.stroke(); c.restore();
+    }
+    // the live path, brighter toward the head
+    for (let i = 1; i <= state.cur; i++) {
+      const age = (state.cur - i) / Math.max(12, state.cur);
+      const pass = tr[i].Lk < PASS;
+      c.strokeStyle = pass ? `rgba(143,240,196,${0.95 - 0.5 * age})` : `rgba(236,236,248,${0.9 - 0.6 * age})`;
+      c.lineWidth = 1.6 * s;
+      c.beginPath(); c.moveTo(Q[i - 1].x, Q[i - 1].y); c.lineTo(Q[i].x, Q[i].y); c.stroke();
+    }
+    for (let i = 4; i <= state.cur; i += 5) {
+      const a = Q[i - 1], b = Q[i];
+      const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy);
+      if (l < 0.5) continue;
+      const ux = dx / l, uy = dy / l, h = 5 * s;
+      c.fillStyle = "rgba(236,236,248,0.75)";
+      c.beginPath(); c.moveTo(b.x + ux * h, b.y + uy * h);
+      c.lineTo(b.x - uy * h * 0.6, b.y + ux * h * 0.6); c.lineTo(b.x + uy * h * 0.6, b.y - ux * h * 0.6);
+      c.closePath(); c.fill();
+    }
+    // start point
+    c.strokeStyle = "rgba(236,236,248,0.8)"; c.lineWidth = 1.2 * s;
+    c.beginPath(); c.arc(Q[0].x, Q[0].y, 4 * s, 0, Math.PI * 2); c.stroke();
+    label(c, Q[0], "first draft", s, "rgba(233,231,242,0.75)");
+
+    // ship markers
+    for (const sh of state.ships) {
+      const q = project(sh.p, B), r = 6 * s;
+      c.strokeStyle = sh.ok ? "rgba(143,240,196,0.95)" : "rgba(255,122,138,0.95)";
+      c.lineWidth = 2 * s;
+      c.beginPath(); c.moveTo(q.x - r, q.y - r); c.lineTo(q.x + r, q.y + r); c.moveTo(q.x + r, q.y - r); c.lineTo(q.x - r, q.y + r); c.stroke();
+      label(c, q, sh.ok ? "shipped" : "shipped: broke", s, sh.ok ? "#8ff0c4" : "#ff7a8a", true);
+    }
+
+    // steer target
+    const h = tr[state.cur];
+    const qh = Q[state.cur];
+    if (state.steer) {
+      const qt = project(state.steer.target, B);
+      c.save(); c.setLineDash([4 * s, 4 * s]);
+      c.strokeStyle = "rgba(255,194,97,0.7)"; c.lineWidth = 1.2 * s;
+      c.beginPath(); c.moveTo(qh.x, qh.y); c.lineTo(qt.x, qt.y); c.stroke(); c.restore();
+      c.strokeStyle = "#ffc261"; c.lineWidth = 1.6 * s;
+      c.beginPath(); c.arc(qt.x, qt.y, 7 * s, 0, Math.PI * 2);
+      c.moveTo(qt.x - 11 * s, qt.y); c.lineTo(qt.x - 4 * s, qt.y); c.moveTo(qt.x + 4 * s, qt.y); c.lineTo(qt.x + 11 * s, qt.y);
+      c.moveTo(qt.x, qt.y - 11 * s); c.lineTo(qt.x, qt.y - 4 * s); c.moveTo(qt.x, qt.y + 4 * s); c.lineTo(qt.x, qt.y + 11 * s);
+      c.stroke();
+    }
+
+    // the forces on the next step
+    if (state.arrows && state.cur > 0) {
+      const K = 0.2;
+      const cm = h.comps;
+      const tip = v => project(add(h.p, scale(v, K)), B);
+      arrow(c, qh, tip(cm.f), "rgba(143,240,196,0.95)", 2.2 * s, s);
+      arrow(c, qh, tip(cm.m), "rgba(143,211,255,0.95)", 2.2 * s, s);
+      if (len(cm.s) > 0.01) arrow(c, qh, tip(cm.s), "rgba(255,194,97,0.98)", 2.2 * s, s);
+    }
+
+    // head
+    c.fillStyle = "rgba(10,12,20,0.6)";
+    c.beginPath(); c.arc(qh.x, qh.y, 8 * s, 0, Math.PI * 2); c.fill();
+    c.fillStyle = h.Lk < PASS ? "#8ff0c4" : "#f4f3fa";
+    c.beginPath(); c.arc(qh.x, qh.y, 5 * s, 0, Math.PI * 2); c.fill();
+  }
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+const runBtn = $("run"), stepBtn = $("step"), shipBtn = $("ship"), resetBtn = $("reset");
+const scrub = $("scrub"), scrubOut = $("scrubOut");
+const ctxIn = $("ctx"), ctxOut = $("ctxOut");
+const hiddenIn = $("hiddenTest"), truthIn = $("truth"), arrowsIn = $("arrows");
+const statusEl = $("status");
+function setStatus(html) { statusEl.innerHTML = html; }
+
+let seenCache = 0, seenStamp = -1;
+function updateUI() {
+  const h = head();
+  scrub.max = Math.max(0, state.traj.length - 1);
+  scrub.value = Math.max(0, state.cur);
+  scrubOut.textContent = `step ${Math.max(0, state.cur)} of ${Math.max(0, state.traj.length - 1)}`;
+  runBtn.textContent = state.running ? "Pause" : "Run";
+  hiddenIn.checked = state.hiddenTest;
+  ctxIn.value = Math.round(state.ctx * 100);
+  ctxOut.textContent = Math.round(state.ctx * 100) + "%";
+  if (!h) return;
+  const lk = testsLoss(h.p);
+  const rT = $("rTests");
+  rT.textContent = (lk < PASS ? "pass " : "fail ") + lk.toFixed(2);
+  rT.className = "v " + (lk < PASS ? "ok" : "bad");
+  const rTrue = $("rTrue");
+  if (state.truth || dynAt(h.p, 1) > 0.5) {
+    rTrue.textContent = (h.Ltrue < PASS ? "works " : "broken ") + h.Ltrue.toFixed(2);
+    rTrue.className = "v " + (h.Ltrue < PASS ? "ok" : "bad");
+  } else {
+    rTrue.textContent = "unknown";
+    rTrue.className = "v unk";
+  }
+  if (seenStamp !== state.traj.length + state.ships.length) {
+    seenCache = seenFraction(); seenStamp = state.traj.length + state.ships.length;
+  }
+  $("rSeen").textContent = (seenCache * 100).toFixed(1) + "%";
+}
+
+// free-play loop
+let lastTick = 0;
+const STEP_MS = reduceMotion ? 60 : 140;
+function tick(now) {
+  if (state.running && now - lastTick >= STEP_MS) {
+    lastTick = now;
+    const passed = agentStep();
+    state.runLeft--;
+    dirty = true;
+    if (passed) {
+      state.running = false;
+      setStatus(`<span class="ok">Tests pass at step ${state.cur}.</span> That is what the tests can tell you. Ship it, or keep looking.`);
+      onStopped();
+    } else if (state.runLeft <= 0) {
+      state.running = false;
+      setStatus(`<span class="bad">Still failing after ${state.cur} steps.</span> Each step is a small fix to where it already is. Click inside the cube to steer it, or raise the context and start again.`);
+      onStopped();
+    }
+    updateUI();
+  }
+}
+let onStopped = () => {};
+
+function startRun(maxSteps) {
+  if (!head()) return;
+  state.running = true;
+  state.runLeft = maxSteps || 60;
+  lastTick = 0;
+  updateUI();
+}
+function stopRun() { state.running = false; updateUI(); }
+
+function ship() {
+  const h = head(); if (!h) return;
+  stopRun();
+  reveal(h.p, 0.16, 1);
+  reveal(h.p, 0.16, 0);
+  const ok = h.Ltrue < PASS;
+  state.ships.push({ p: h.p.slice(), ok });
+  dirty = true;
+  if (ok) setStatus(`<span class="ok">Shipped, and it holds.</span> Nothing has broken, as far as anyone knows.`);
+  else if (hiddenTerm(h.p[0], h.p[1], h.p[2]) > 0.1) setStatus(`<span class="bad">Production finds it:</span> stale data for one tenant after concurrent writes. No test covered that, so this part of the landscape was never lit. Now it is.`);
+  else setStatus(`<span class="bad">It breaks in production,</span> which the failing tests already told you.`);
+  updateUI();
+}
+
+function setSteer(target, k) {
+  state.steer = { target, k: k || 1.6, left: 45 };
+  state.steers++;
+  dirty = true;
+}
+
+// ---------- scripted story ----------
+const STORY_SEED = 11;
+const SCENES = [
+  {
+    title: "Let it iterate",
+    quote: "“Add caching to the user API. Run the tests until they pass.”",
+    body: "The first draft lands on the common answer. Every step after it is a small fix to that draft, so the path circles the bottom of the wrong dip. More iterations don't help when each one starts from the wrong idea.",
+  },
+  {
+    title: "Step in",
+    quote: "“Stop. Use the tenant middleware we already have.”",
+    body: "You know something the model can't see. Your steer pulls the path out of the dip, then test feedback takes over and walks it downhill until the tests pass.",
+  },
+  {
+    title: "Ship it",
+    quote: "Two days later: stale data for one tenant after concurrent writes.",
+    body: "The passing spot was never right. Nobody knew this wall was there, and neither did the tests. Shipping lit up a part of the landscape that no test reached.",
+  },
+  {
+    title: "Add the test, keep going",
+    quote: "“Here's a failing test for concurrent writes. Fix it.”",
+    body: "Now the tests can see the wall. The agent walks through it into the part of the basin that holds up. It passes, as far as anyone knows.",
+  },
+];
+// each scene's action; instant=true replays without animation to rebuild state
+const ACTS = [
+  (instant) => {
+    resetWorld(STORY_SEED, 0.05);
+    if (instant) { for (let i = 0; i < 36; i++) agentStep(); return null; }
+    state.runLeft = 36; state.running = true;
+    onStopped = () => setStatus(`<span class="bad">Still failing after ${state.cur} steps.</span> It keeps polishing the common answer. Step 2 shows what an interjection does.`);
+    return "Iterating from the first draft…";
+  },
+  (instant) => {
+    setSteer(T_MEANT.slice(), 1.6);
+    if (instant) { for (let i = 0; i < 80; i++) if (agentStep()) break; return null; }
+    state.runLeft = 80; state.running = true;
+    onStopped = () => {
+      if (testsLoss(head().p) < PASS) setStatus(`<span class="ok">Tests pass at step ${state.cur}.</span> You steered ${state.steers === 1 ? "once" : state.steers + " times"}. Everything still looks fine.`);
+    };
+    return `<span class="steer">You step in.</span> The steer pulls against the model's habit…`;
+  },
+  (instant) => {
+    ship();
+    return instant ? null : statusEl.innerHTML;
+  },
+  (instant) => {
+    state.hiddenTest = true;
+    if (instant) { for (let i = 0; i < 80; i++) if (agentStep()) break; return null; }
+    state.runLeft = 80; state.running = true;
+    onStopped = () => {
+      const h = head();
+      if (h.Lk < PASS) setStatus(`<span class="ok">Tests pass at step ${state.cur}, including the new one.</span> It works, as far as anyone knows. Most of the cube is still fog.`);
+    };
+    return "The new test fails. The agent reads it and keeps going…";
+  },
+];
+
+const scenesEl = $("scenes");
+SCENES.forEach((sc, i) => {
+  const li = document.createElement("li");
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "scene"; b.id = "scene-" + (i + 1);
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">0${i + 1}</span><span class="t"></span><span class="q"></span><span class="b" hidden></span>`;
+  b.querySelector(".t").textContent = sc.title;
+  b.querySelector(".q").textContent = sc.quote;
+  b.querySelector(".b").textContent = sc.body;
+  b.addEventListener("click", () => playScene(i));
+  li.appendChild(b); scenesEl.appendChild(li);
+});
+function markScene(i) {
+  state.scene = i;
+  scenesEl.querySelectorAll(".scene").forEach((b, j) => {
+    b.setAttribute("aria-pressed", String(j === i));
+    b.querySelector(".b").hidden = j !== i;
+  });
+}
+function playScene(i) {
+  state.running = false;
+  onStopped = () => {};
+  for (let j = 0; j < i; j++) ACTS[j](true);
+  const msg = ACTS[i](false);
+  if (msg) setStatus(msg);
+  markScene(i);
+  dirty = true;
+  updateUI();
+}
+
+// ---------- controls ----------
+runBtn.addEventListener("click", () => {
+  if (state.running) { stopRun(); setStatus("Paused. Click inside the cube to steer, drag the timeline to revert, or ship what you have."); return; }
+  onStopped = () => {};
+  markScene(-1);
+  setStatus("Running. Watch the arrows: they show what pushes each step.");
+  startRun(60);
+});
+stepBtn.addEventListener("click", () => {
+  stopRun(); markScene(-1);
+  const passed = agentStep(); dirty = true;
+  setStatus(passed ? `<span class="ok">Tests pass at step ${state.cur}.</span>` : `Step ${state.cur}: tests still fail (${head().Lk.toFixed(2)}).`);
+  updateUI();
+});
+shipBtn.addEventListener("click", () => { markScene(-1); ship(); });
+resetBtn.addEventListener("click", () => {
+  markScene(-1);
+  resetWorld((Math.random() * 1e9) | 0, ctxIn.value / 100);
+  setStatus("A new first draft, drawn from the model's cloud at this context. All fog again.");
+  updateUI();
+});
+scrub.addEventListener("input", () => {
+  stopRun(); markScene(-1);
+  state.cur = +scrub.value;
+  state.steer = null;
+  dirty = true;
+  setStatus(state.cur < state.traj.length - 1
+    ? `Reverted to step ${state.cur}. What you learned stays lit. Run or steer to branch from here.`
+    : "At the latest step.");
+  updateUI();
+});
+ctxIn.addEventListener("input", () => {
+  ctxOut.textContent = ctxIn.value + "%";
+  state.ctx = ctxIn.value / 100;
+  markScene(-1);
+  setStatus("Context changes the model's pull from the next step on. Press New start for a fresh first draft at this context.");
+  dirty = true;
+});
+hiddenIn.addEventListener("change", () => {
+  state.hiddenTest = hiddenIn.checked;
+  markScene(-1);
+  setStatus(state.hiddenTest ? "The tests now cover concurrent writes. Run to see whether the current spot still passes." : "The concurrent-writes test is gone again.");
+  updateUI();
+});
+truthIn.addEventListener("change", () => {
+  state.truth = truthIn.checked; dirty = true;
+  if (state.truth) setStatus("The fog is lifted: this is the landscape nobody could see, including the wall the tests miss.");
+  updateUI();
+});
+arrowsIn.addEventListener("change", () => { state.arrows = arrowsIn.checked; dirty = true; });
+
+// pointer: drag rotates, click steers
+let drag = null, autoRotate = false;
+glCanvas.addEventListener("pointerdown", e => {
+  drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch, moved: false };
+  glCanvas.setPointerCapture(e.pointerId);
+});
+glCanvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; glCanvas.classList.add("dragging"); }
+  if (drag.moved) {
+    cam.yaw = drag.yaw - dx * 0.008;
+    cam.pitch = clamp(drag.pitch + dy * 0.008, -1.35, 1.35);
+    dirty = true;
+  }
+});
+glCanvas.addEventListener("pointerup", e => {
+  if (drag && !drag.moved && head()) {
+    const r = glCanvas.getBoundingClientRect();
+    const target = unprojectToHeadPlane(e.clientX - r.left, e.clientY - r.top);
+    markScene(-1);
+    setSteer(target, 1.6);
+    if (state.cur < state.traj.length - 1) setStatus(`<span class="steer">Steer set</span> from step ${state.cur}. The path will branch from here.`);
+    else setStatus(`<span class="steer">Steer set.</span> Your steer joins the other two forces for the next few steps.`);
+    onStopped = () => {};
+    if (!state.running) startRun(60);
+  }
+  drag = null; glCanvas.classList.remove("dragging");
+});
+glCanvas.addEventListener("pointercancel", () => { drag = null; glCanvas.classList.remove("dragging"); });
+glCanvas.addEventListener("wheel", e => {
+  e.preventDefault();
+  cam.dist = clamp(cam.dist * Math.exp(e.deltaY * 0.0012), 2.4, 7);
+  dirty = true;
+}, { passive: false });
+
+function frame(now) {
+  tick(now);
+  if (dirty || dynDirty) {
+    const B = basis();
+    if (gl) renderGL(B);
+    renderOverlay(B);
+    dirty = false;
+  }
+  requestAnimationFrame(frame);
+}
+
+// ---------- boot ----------
+if (!gl) {
+  $("nogl").hidden = false;
+} else {
+  try { initGL(); } catch (err) {
+    console.error(err);
+    $("nogl").hidden = false;
+    $("nogl").textContent = "The volume shader failed to compile in this browser.";
+  }
+}
+new ResizeObserver(resize).observe(glCanvas);
+resize();
+// first frame: the end of scene 1, so the page opens on a path already in the fog
+ACTS[0](true);
+markScene(0);
+setStatus(`<span class="bad">Still failing after ${state.cur} steps.</span> The agent keeps polishing the common answer. Pick a moment to see what changes.`);
+updateUI();
+requestAnimationFrame(frame);
+window.__sf = { state, ACTS, playScene, lossTests, lossTrue, hiddenTerm, head, seenFraction, resetWorld, agentStep };
+})();
+</script>
