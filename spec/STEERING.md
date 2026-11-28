@@ -87,3 +87,15 @@
   review before anything goes public). The `spec/RATIONALE.md` constraint
   that pages hold nothing private is the agent's construction to keep this
   option open [inference]; the owner has not confirmed it.
+
+**A5 · 2026-11-29 · Steer: phase 2 shows the path, the steering and the unknown landscape.**
+- *Intent:* Program Space v1 is excellent but shows only the final end state.
+  Phase 2 should show directionality, the iteration steps, the user steering
+  and interjecting along the way, and the uncertainty of the loss landscape
+  itself: at the start nobody knows what they don't know.
+- *Context:* given right after v1 and the island scaffold. It answers
+  "Which variation next?" in `QUESTIONS.md` with something none of the
+  agent's candidates covered; [inference] the weak-tests candidate overlaps
+  only its unknown-landscape part.
+- *Recorded:* answers the `QUESTIONS.md` entry; how phase 2 is built goes in
+  an ADR.
