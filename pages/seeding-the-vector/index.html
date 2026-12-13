@@ -1,4 +1,10 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Seeding the Vector</title>
+<meta name="claude:search" content="An interactive sphere of word vectors trained live in the browser, showing how training clusters related words such as serval, cat and mammal. Pick prompt words to place a seed and watch the series of vectors it starts; a green map shows every starting point whose series reaches a chosen word. A toy embedding explainer in the spirit of word2vec.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,6 +119,8 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
 @media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
 </style>
 
+</head>
+<body>
 <div class="wrap">
   <header class="intro">
     <p class="eyebrow">Program Space, part three</p>
@@ -634,3 +642,5 @@ requestAnimationFrame(frame);
 window.__sv = { S, get snaps() { return snaps; }, WORDS, generate, generateFrom, seedOf, outcomeMap, mapShare, unproj, proj, FIB, dot, ix, train, E, playScene, updateUI };
 })();
 </script>
+</body>
+</html>
