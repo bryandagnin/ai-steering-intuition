@@ -76,6 +76,11 @@ button.act:hover { filter: brightness(1.08); }
 .out .seed { color: var(--fg); }
 .out .arrow { color: var(--muted); }
 .out .tok { color: var(--path); }
+.out .tok.hit { color: #06180f; background: var(--path); border-radius: 4px; padding: 0 4px; }
+.wchip.goal { --c: var(--path); }
+.verdict { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); }
+.verdict b { color: var(--path); font-weight: 600; }
+.verdict b.miss { color: var(--fail); }
 .cos { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 .cos td { padding: 4px 0; border-bottom: 1px solid var(--line); }
 .cos td:last-child { text-align: right; font-family: var(--f-mono); font-variant-numeric: tabular-nums; width: 4.5em; }
@@ -112,7 +117,7 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
   <header class="intro">
     <p class="eyebrow">Program Space, part three</p>
     <h1>Seeding the <em>Vector</em></h1>
-    <p class="lede">Parts one and two treated the model as a cloud you steer. This is what the cloud is made of. Each word is a vector, and training pulls related ones together until serval sits nearer cat than dog. A text model doesn't make one vector. It makes a series, each following from the last, and your prompt sets where the series starts. We don't so much instruct the model as <b>seed the vector</b> that training made fall the right way.</p>
+    <p class="lede">Parts one and two treated the model as a cloud you steer. This is what the cloud is made of. Each word is a vector, and training pulls related ones together until serval sits nearer cat than dog. A text model doesn't make one vector. It makes a series, each following from the last, and your prompt sets where the series starts. We don't so much instruct the model as <b>seed the vector</b> that training made fall the right way. The green map shows it: every place a seed could start, coloured by whether its series gets where you wanted.</p>
   </header>
 
   <div class="stage" id="stage">
@@ -121,6 +126,7 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
       <div class="row"><span class="dot" style="background:var(--animal)"></span><span>animal words</span></div>
       <div class="row"><span class="dot" style="background:var(--code)"></span><span>coding words</span></div>
       <div class="row"><span class="ln"></span><span>the series your seed starts</span></div>
+      <div class="row" id="legGoal"><span class="dot" style="background:var(--path);opacity:.55;border-radius:2px"></span><span>seeds that reach the goal</span></div>
     </div>
     <div class="trainbadge" id="badge">training step 0</div>
     <div class="hintbar">drag to rotate &middot; click a word to inspect it</div>
@@ -128,7 +134,7 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
 
   <div class="rail">
     <section>
-      <h2>Four steps</h2>
+      <h2>Five steps</h2>
       <ol class="scenes" id="scenes"></ol>
     </section>
 
@@ -152,13 +158,20 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
       </div>
 
       <div class="field">
-        <span class="lbl">Prompt: pick the words that seed the vector</span>
+        <span class="lbl">Wanted: a series that reaches&hellip;</span>
+        <div class="chips" id="goals"></div>
+        <div class="hint"><span>Green on the sphere: every starting point whose series gets there.</span></div>
+      </div>
+      <div class="field">
+        <span class="lbl">Prompt: the words that place the seed</span>
         <div class="chips" id="chips"></div>
         <label class="chip"><input type="checkbox" id="keepCtx" checked> Keep the prompt in context while it generates</label>
+        <div class="hint"><span>Or click empty sphere to drop a seed with no words at all.</span></div>
       </div>
       <div>
         <h2>What the series decodes to</h2>
         <div class="out" id="out" aria-live="polite"></div>
+        <p class="verdict" id="verdict"></p>
       </div>
 
       <div>
@@ -177,7 +190,8 @@ details pre { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted)
       <p><strong>The training here is real, in miniature.</strong> When the page loads it runs 600 steps of gradient descent on which words share a line in the training data, starting from random vectors. The slider replays those steps. Nothing places a word by hand.</p>
       <p><strong>Three dimensions, 32 words.</strong> Real models use thousands of dimensions, many layers, and vectors for every position in the text. The geometry does the same job.</p>
       <p><strong>The next-step rule is a toy.</strong> Find which words the current vector resembles, average the vectors of what tends to follow them, then mix the prompt back in. A real model learns that rule as well, which is the same selection happening twice.</p>
-      <p><strong>Read instructions as seeds.</strong> A prompt works when its vector starts a series that training has shaped to land somewhere useful. The same words in an untrained model point nowhere.</p>
+      <p><strong>Prompting is placing a point.</strong> The words in a prompt add up to one starting vector. Nothing in the model reads them as an order; the green map shows that only <em>where</em> the seed starts decides where the series goes. Prompt craft is learning where the green regions are.</p>
+      <p><strong>The green map is computed, not drawn.</strong> It runs the same next-step rule from 2,200 starting points spread over the sphere and colours each one by whether its series reaches the wanted word.</p>
     </section>
   </div>
 </div>
@@ -244,6 +258,7 @@ function train(seed) {
   const rng = mulberry32(seed);
   let E = WORDS.map(() => randUnit(rng));
   snaps = [E.map(v => v.slice())];
+  trainId++;
   const lr = 0.06;
   for (let it = 1; it <= STEPS; it++) {
     const G = E.map(() => [0, 0, 0]);
@@ -265,11 +280,17 @@ function train(seed) {
 
 // ---------- the toy text model ----------
 const BETA = 10;
-function generate(E, prompt, keepCtx) {
-  if (!prompt.length) return { seed: null, states: [] };
+function seedOf(E, prompt) {
   let ctx = [0, 0, 0];
   for (const w of prompt) { const e = E[ix[w]]; ctx = [ctx[0] + e[0], ctx[1] + e[1], ctx[2] + e[2]]; }
-  ctx = norm(ctx);
+  return norm(ctx);
+}
+function generate(E, prompt, keepCtx) {
+  if (!prompt.length) return { seed: null, states: [] };
+  return generateFrom(E, seedOf(E, prompt), keepCtx);
+}
+function generateFrom(E, seed, keepCtx) {
+  const ctx = seed;
   let s = ctx.slice();
   const states = [];
   const used = new Map();
@@ -298,9 +319,39 @@ function generate(E, prompt, keepCtx) {
   return { seed: ctx, states };
 }
 
+// ---------- where every seed goes ----------
+// 2,200 starting points spread evenly over the sphere (a Fibonacci lattice);
+// each is run through the same next-step rule and marked by whether its series reaches the goal word.
+const FIB = (() => {
+  const n = 2200, ga = Math.PI * (3 - Math.sqrt(5)), pts = [];
+  for (let i = 0; i < n; i++) { const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), t = ga * i; pts.push([r * Math.cos(t), y, r * Math.sin(t)]); }
+  return pts;
+})();
+let trainId = 0, mapKey = "", seedMap = null;
+const reaches = (states, goal) => states.some(st => st.tok === goal);
+function outcomeMap() {
+  if (!S.goal) return null;
+  const key = `${trainId}|${S.snap}|${S.goal}|${S.keepCtx}`;
+  if (key !== mapKey) {
+    const emb = E();
+    seedMap = new Uint8Array(FIB.length);
+    for (let i = 0; i < FIB.length; i++) seedMap[i] = reaches(generateFrom(emb, FIB[i], S.keepCtx).states, S.goal) ? 1 : 0;
+    mapKey = key;
+  }
+  return seedMap;
+}
+const mapShare = () => { const m = outcomeMap(); if (!m) return 0; let n = 0; for (const v of m) n += v; return n / m.length; };
+// how well the green lines up with the goal word's own meaning: mean cosine of green seeds to it
+function mapAlign() {
+  const m = outcomeMap(); if (!m) return 0;
+  const e = E()[ix[S.goal]]; let s = 0, n = 0;
+  for (let i = 0; i < FIB.length; i++) if (m[i]) { s += dot(FIB[i], e); n++; }
+  return n ? s / n : 0;
+}
+
 // ---------- state ----------
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S = { snap: 60, prompt: ["cache", "tenant"], keepCtx: true, sel: "serval", yaw: 0.6, pitch: 0.35, playing: false, auto: !reduceMotion, scene: -1 };
+const S = { snap: 60, prompt: ["purge", "write"], free: null, goal: "ship", keepCtx: true, sel: "serval", yaw: 0.6, pitch: 0.35, playing: false, auto: !reduceMotion, scene: -1 };
 const E = () => snaps[S.snap];
 
 // ---------- drawing ----------
@@ -320,6 +371,17 @@ function rot(p) {
 function proj(p) {
   const q = rot(p), R = Math.min(cv.width, cv.height) * 0.36, d = 3.2, k = d / (d - q[2]);
   return { x: cv.width / 2 + q[0] * R * k, y: cv.height / 2 - q[1] * R * k, z: q[2], k };
+}
+// screen pixel -> point on the front of the sphere (inverse of proj), or null
+function unproj(px, py) {
+  const R = Math.min(cv.width, cv.height) * 0.36, d = 3.2;
+  const X = (px - cv.width / 2) / R, Y = -(py - cv.height / 2) / R;
+  const a = (X * X + Y * Y) / (d * d), disc = 1 + a - a * d * d;
+  if (disc < 0) return null;
+  const z = (a * d + Math.sqrt(disc)) / (a + 1), x = (X * (d - z)) / d, y = (Y * (d - z)) / d;
+  const cy = Math.cos(S.yaw), sy = Math.sin(S.yaw), cp = Math.cos(S.pitch), sp = Math.sin(S.pitch);
+  const y0 = cp * y + sp * z, z1 = -sp * y + cp * z;
+  return norm([cy * x - sy * z1, y0, sy * x + cy * z1]);
 }
 function slerp(a, b, t) {
   const d = clamp(dot(a, b), -1, 1), th = Math.acos(d);
@@ -354,6 +416,17 @@ function draw() {
   greatCircle([0, 0, 1], [0, 1, 0], 0.16);
 
   const emb = E();
+  // the outcome map: front-facing starting points, green where the series reaches the goal
+  const m = outcomeMap();
+  if (m) {
+    for (let i = 0; i < FIB.length; i++) {
+      const q = proj(FIB[i]);
+      if (q.z < -0.05) continue;
+      const sz = (m[i] ? 4.2 : 2.2) * s * q.k, edge = clamp(q.z * 3, 0, 1);
+      c.fillStyle = m[i] ? `rgba(143,240,196,${0.3 + 0.5 * edge})` : `rgba(160,170,205,${0.04 + 0.06 * edge})`;
+      c.fillRect(q.x - sz / 2, q.y - sz / 2, sz, sz);
+    }
+  }
   const P = emb.map((v, i) => ({ i, q: proj(v) })).sort((a, b) => a.q.z - b.q.z);
   // chords from the inspected word to its nearest three
   const si = ix[S.sel];
@@ -398,7 +471,7 @@ function draw() {
     gen.states.forEach((st, k) => {
       const q = proj(st.v);
       c.fillStyle = "#8ff0c4"; c.beginPath(); c.arc(q.x, q.y, 4 * s, 0, Math.PI * 2); c.fill();
-      tagAt(q, `${k + 1}`, "#8ff0c4", s);
+      tagAt(q, st.tok === S.goal ? `${k + 1} ${st.tok}` : `${k + 1}`, "#8ff0c4", s);
     });
   }
 }
@@ -428,11 +501,21 @@ function updateUI() {
   $("inspTitle").textContent = `Nearest to ${S.sel}`;
   const near = WORDS.map((w, j) => [w, dot(emb[si], emb[j])]).filter(([w]) => w !== S.sel).sort((a, b) => b[1] - a[1]).slice(0, 5);
   $("nearTable").innerHTML = near.map(([w, v]) => cosRow(`<span class="mono">${w}</span>`, v)).join("");
-  gen = generate(emb, S.prompt, S.keepCtx);
+  gen = S.free ? generateFrom(emb, S.free, S.keepCtx) : generate(emb, S.prompt, S.keepCtx);
+  const label = S.free ? "a point you dropped" : S.prompt.join(" + ");
   $("out").innerHTML = gen.seed
-    ? `<span class="seed">${S.prompt.join(" + ")}</span> ` + gen.states.map(st => `<span class="arrow">→</span> <span class="tok">${st.tok}</span>`).join(" ")
+    ? `<span class="seed">${label}</span> ` + gen.states.map(st => `<span class="arrow">→</span> <span class="tok${st.tok === S.goal ? " hit" : ""}">${st.tok}</span>`).join(" ")
     : `<span class="arrow">Pick at least one word to seed the vector.</span>`;
-  document.querySelectorAll(".wchip").forEach(b => b.setAttribute("aria-pressed", String(S.prompt.includes(b.dataset.w))));
+  const v = $("verdict");
+  if (!S.goal || !gen.seed) v.innerHTML = "";
+  else {
+    const hit = reaches(gen.states, S.goal), share = Math.round(mapShare() * 100);
+    const al = mapAlign();
+    v.innerHTML = (hit ? `<b>Reaches <span class="mono">${S.goal}</span>.</b> The seed started inside the green.` : `<b class="miss">Never reaches <span class="mono">${S.goal}</span>.</b> The seed started outside the green.`) + ` Green covers ${share}% of the sphere; its average cosine to the word <span class="mono">${S.goal}</span> is ${al >= 0 ? "+" : "−"}${Math.abs(al).toFixed(2)}.`;
+  }
+  chipsEl.querySelectorAll(".wchip").forEach(b => b.setAttribute("aria-pressed", String(!S.free && S.prompt.includes(b.dataset.w))));
+  goalsEl.querySelectorAll(".wchip").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.g === (S.goal || ""))));
+  $("legGoal").hidden = !S.goal;
   $("keepCtx").checked = S.keepCtx;
   dirty = true;
 }
@@ -443,18 +526,28 @@ for (const w of CHIP_WORDS) {
   const b = document.createElement("button");
   b.type = "button"; b.className = "wchip " + (ANIMAL.has(w) ? "animal" : "code"); b.dataset.w = w; b.textContent = w;
   b.addEventListener("click", () => {
+    if (S.free) { S.free = null; S.prompt = []; }
     S.prompt = S.prompt.includes(w) ? S.prompt.filter(x => x !== w) : [...S.prompt, w];
     markScene(-1); updateUI();
   });
   chipsEl.appendChild(b);
+}
+const GOALS = [["ship", "ship"], ["africa", "africa"], ["database", "database"], ["", "no goal"]];
+const goalsEl = $("goals");
+for (const [g, label] of GOALS) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "wchip goal"; b.dataset.g = g; b.textContent = label;
+  b.addEventListener("click", () => { S.goal = g || null; markScene(-1); updateUI(); });
+  goalsEl.appendChild(b);
 }
 $("corpus").textContent = CORPUS.join("\n");
 
 const SCENES = [
   { title: "Untrained", body: "Every word starts as a random direction. Nothing about serval says cat yet: check the example table, where the numbers are noise." },
   { title: "Trained", body: "Training nudges each vector to predict which words share a line. Nobody puts serval next to cat or mammal between cat and dog. That geometry is what survived the selection." },
-  { title: "Seed a series", body: "A text model makes a series of vectors. Your prompt sets the first one; each next one follows from the last through the geometry training left behind. Read the series back and it says something." },
-  { title: "Same seed, untrained", body: "The prompt is identical. Without the trained geometry, the seed points somewhere meaningless and the series wanders off. Your words only work because training made them land somewhere." },
+  { title: "A prompt is a place", body: "The words purge and write add up to one starting vector, the white dot, and each next vector follows from the last. Green marks every starting point whose series reaches ship. This seed starts outside it, so the series drifts off into keys and tenants and never ships." },
+  { title: "Move the seed", body: "Add one word and the seed moves. With test in the prompt it lands in the green, and the same model now runs purge, passes, ship. Nothing told it to ship: the seed started where the current runs that way. Click empty sphere to drop a seed with no words at all." },
+  { title: "Same seed, untrained", body: "Same three words, untrained model. There is still green, but it lies wherever the random vectors fell, not around the words about testing and shipping, and this seed misses it. Training doesn't create the regions; it lines them up with what the words mean." },
 ];
 const scenesEl = $("scenes");
 SCENES.forEach((sc, i) => {
@@ -483,10 +576,19 @@ function animateTraining(from, to) {
 }
 function playScene(i) {
   markScene(i); anim = null;
-  if (i === 0) { S.prompt = []; S.sel = "serval"; S.snap = 0; updateUI(); }
-  if (i === 1) { S.prompt = []; S.sel = "serval"; animateTraining(0, 60); }
-  if (i === 2) { S.prompt = ["cache", "tenant"]; S.keepCtx = true; S.snap = 60; updateUI(); }
-  if (i === 3) { S.prompt = ["cache", "tenant"]; S.keepCtx = true; S.snap = 0; updateUI(); }
+  S.free = null;
+  if (i === 0) { S.prompt = []; S.goal = null; S.sel = "serval"; S.snap = 0; updateUI(); }
+  if (i === 1) { S.prompt = []; S.goal = null; S.sel = "serval"; animateTraining(0, 60); }
+  if (i === 2) { S.prompt = ["purge", "write"]; S.goal = "ship"; S.keepCtx = true; S.snap = 60; updateUI(); }
+  if (i === 3) { S.prompt = ["purge", "write", "test"]; S.goal = "ship"; S.keepCtx = true; S.snap = 60; updateUI(); }
+  if (i === 4) { S.prompt = ["purge", "write", "test"]; S.goal = "ship"; S.keepCtx = true; S.snap = 0; updateUI(); }
+  if (i >= 2) { const e = E(), a = seedOf(e, S.prompt), b = e[ix[S.goal]]; faceVec(norm([a[0] + b[0], a[1] + b[1], a[2] + b[2]])); }
+}
+// turn the sphere so a direction faces the viewer
+function faceVec(p) {
+  S.yaw = Math.atan2(-p[0], p[2]);
+  S.pitch = clamp(Math.atan2(p[1], Math.hypot(p[0], p[2])), -1.2, 1.2);
+  dirty = true;
 }
 
 $("train").addEventListener("input", e => { anim = null; S.snap = +e.target.value; markScene(-1); updateUI(); });
@@ -508,6 +610,7 @@ cv.addEventListener("pointerup", e => {
     let best = null, bd = 18 * DPR;
     E().forEach((v, i) => { const q = proj(v); const d = Math.hypot(q.x - x, q.y - y); if (q.z > -0.3 && d < bd) { bd = d; best = i; } });
     if (best !== null) { S.sel = WORDS[best]; updateUI(); }
+    else { const p = unproj(x, y); if (p) { S.free = p; markScene(-1); updateUI(); } }
   }
   drag = null; cv.classList.remove("dragging");
 });
@@ -525,9 +628,9 @@ function frame(now) {
 train(20251129);
 new ResizeObserver(resize).observe(cv);
 resize();
-markScene(2);
+playScene(2);
 updateUI();
 requestAnimationFrame(frame);
-window.__sv = { S, snaps, WORDS, generate, dot, ix, train, E };
+window.__sv = { S, get snaps() { return snaps; }, WORDS, generate, generateFrom, seedOf, outcomeMap, mapShare, unproj, proj, FIB, dot, ix, train, E, playScene, updateUI };
 })();
 </script>
