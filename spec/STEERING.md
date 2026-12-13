@@ -172,3 +172,16 @@
   what makes one series "desirable".
 - *Recorded:* answers part of the Seeding the Vector entry in `QUESTIONS.md`;
   the rework goes in an ADR.
+
+**A11 · 2026-12-13 · Steer: try something slightly incomprehensible: a 4D or warped space, with a web of possible paths.**
+- *Intent:* the owner would like a page that "looks slightly
+  incomprehensible": maybe a 4D hypervolume instead of 3D, with rotation
+  through the dimensions; or maybe a warped hyperbolic space that shifts
+  around as you move, steer or hit barriers. It might also be good to have
+  more of a "web" structure, many different possible paths. Hedged
+  throughout ("not sure really", a closing question mark).
+- *Context:* given alongside A9 and A10. [inference] The pull is away from
+  the earlier pages' legible 3D landscapes, toward a picture that admits the
+  real space is too high-dimensional to see, and away from a single path
+  toward branching ones.
+- *Recorded:* a new page; its design goes in an ADR.
