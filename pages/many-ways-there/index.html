@@ -1,0 +1,556 @@
+<title>Many Ways There</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@500;600;700&display=swap">
+<style>
+/* Layout: the Program Space system. A narrative rail on the left, a four-dimensional web on the right; on phones the web sits between intro and rail. */
+:root {
+  --ink: #06070d;
+  --panel: #11151f;
+  --line: #262c40;
+  --fg: #e9e7f2;
+  --muted: #9a9db5;
+  --ice: #8fd3ff;
+  --amber: #ffc261;
+  --pass: #8ff0c4;
+  --fail: #ff7a8a;
+  --f-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--ink); color: var(--fg); }
+[hidden] { display: none !important; }
+body {
+  font-family: var(--f-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+.wrap {
+  max-width: 1340px; margin: 0 auto; display: grid;
+  grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "intro stage" "rail stage";
+  gap: 26px 36px; align-items: start;
+}
+.intro { grid-area: intro; min-width: 0; }
+.rail { grid-area: rail; display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+h1 { font-family: var(--f-display); font-weight: 600; font-size: clamp(32px, 4vw, 46px); line-height: 1.04; letter-spacing: -0.025em; margin: 6px 0 0; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--ice); }
+.lede { margin: 14px 0 0; max-width: 62ch; }
+.lede .meant { color: var(--pass); }
+.lede .common { color: var(--amber); }
+h2 { font-family: var(--f-mono); font-weight: 500; font-size: 11.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+
+.scenes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.scene { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 2px 10px; width: 100%; text-align: left; background: transparent; color: var(--fg); border: 1px solid transparent; border-radius: 8px; padding: 10px 12px 10px 10px; font: inherit; cursor: pointer; transition: background 0.15s, border-color 0.15s; }
+.scene:hover { background: var(--panel); }
+.scene[aria-pressed="true"] { background: var(--panel); border-color: var(--line); }
+.scene .n { grid-row: 1 / span 2; font-family: var(--f-mono); font-size: 12px; color: var(--muted); padding-top: 2px; }
+.scene[aria-pressed="true"] .n { color: var(--ice); }
+.scene .t { font-family: var(--f-display); font-weight: 600; font-size: 15.5px; letter-spacing: -0.01em; }
+.scene .b { font-size: 14px; line-height: 1.5; margin-top: 4px; }
+
+.controls { display: flex; flex-direction: column; gap: 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+button.act { font: inherit; font-size: 14px; font-weight: 600; border-radius: 8px; padding: 8px 14px; cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--fg); }
+button.act.primary { background: var(--ice); border-color: var(--ice); color: #06121c; min-width: 6.5em; }
+button.act:hover { filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--ice); outline-offset: 2px; }
+.toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px 5px 8px; font-size: 13px; cursor: pointer; user-select: none; }
+.chip input { accent-color: var(--ice); margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13.5px; }
+.field output { font-family: var(--f-mono); font-size: 12.5px; color: var(--ice); font-variant-numeric: tabular-nums; }
+.field .hint { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+input[type="range"] { width: 100%; accent-color: var(--ice); }
+.planes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.status { font-size: 14px; min-height: 3.2em; margin: 0; }
+.status .ok { color: var(--pass); }
+.status .warn { color: var(--amber); }
+.status .bad { color: var(--fail); }
+.next { display: flex; flex-direction: column; gap: 5px; }
+.next .row { display: grid; grid-template-columns: 4.2em minmax(0, 1fr) 3em; gap: 8px; align-items: center; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.next .bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.next .bar i { display: block; height: 100%; background: var(--ice); }
+.next .row .p { text-align: right; color: var(--fg); font-variant-numeric: tabular-nums; }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; border-top: 1px solid var(--line); padding-top: 14px; }
+.stat .k { font-size: 12px; color: var(--muted); }
+.stat .v { font-family: var(--f-mono); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+.stage { grid-area: stage; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); width: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-height: calc(100vh - 48px); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(circle at 50% 50%, #0d1120 0%, #05060b 70%); }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+.stage canvas.dragging { cursor: grabbing; }
+.legend { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); pointer-events: none; background: color-mix(in srgb, var(--ink) 74%, transparent); padding: 9px 11px; border-radius: 8px; }
+.legend .row { display: flex; align-items: center; gap: 8px; }
+.legend .dot { width: 9px; height: 9px; border-radius: 50%; }
+.legend .ln { width: 16px; height: 2px; }
+.hintbar { position: absolute; right: 14px; bottom: 12px; font-family: var(--f-mono); font-size: 11px; color: var(--muted); pointer-events: none; text-align: right; }
+.angles { position: absolute; right: 12px; top: 12px; font-family: var(--f-mono); font-size: 11.5px; color: var(--muted); background: color-mix(in srgb, var(--ink) 74%, transparent); padding: 7px 10px; border-radius: 8px; pointer-events: none; font-variant-numeric: tabular-nums; line-height: 1.5; }
+.notes { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+.notes p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 62ch; }
+.notes p strong { color: var(--fg); font-weight: 600; }
+@media (max-width: 880px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "intro" "stage" "rail"; gap: 22px; }
+  .stage { position: relative; top: 0; max-height: 78vh; }
+}
+@media (max-width: 480px) { .legend { font-size: 11px; padding: 7px 9px; left: 8px; top: 8px; } .hintbar { display: none; } }
+@media (prefers-reduced-motion: reduce) { .scene { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <p class="eyebrow">Program Space, seen from four dimensions</p>
+    <h1>Many Ways <em>There</em></h1>
+    <p class="lede">The earlier pages drew program space as a landscape you could see whole. It isn't. It's a web of versions of the code, each joined to the changes a model might make next, in far more dimensions than a screen. Here it has four, turning through the fourth, warped so that whatever is near the current step looks big and everything else crowds the horizon. Dozens of paths lead out. A few end in code that passes: <span class="common">the common answer</span>, another that works, and <span class="meant">the one you meant</span>.</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="A web of program states drawn in four dimensions, rotating through the fourth and warped around the current step. Paths lead from your prompt to three passing programs. Drag to turn, click a node to steer toward it."></canvas>
+    <div class="legend" aria-hidden="true">
+      <div class="row"><span class="dot" style="background:#f4f3fa"></span><span>your prompt</span></div>
+      <div class="row"><span class="ln" style="background:var(--ice)"></span><span>a change the model might make</span></div>
+      <div class="row"><span class="ln" style="background:var(--amber);height:3px"></span><span>the path taken</span></div>
+      <div class="row"><span class="dot" style="background:var(--pass)"></span><span>passes: what you meant</span></div>
+      <div class="row"><span class="dot" style="background:var(--amber)"></span><span>passes: not what you meant</span></div>
+      <div class="row"><span class="dot" style="background:var(--fail)"></span><span>hidden requirement fails</span></div>
+    </div>
+    <div class="angles" id="angles" aria-hidden="true"></div>
+    <div class="hintbar">drag: turn &middot; click a node: steer toward it</div>
+  </div>
+
+  <div class="rail">
+    <section>
+      <h2>Four moments</h2>
+      <ol class="scenes" id="scenes"></ol>
+    </section>
+
+    <section class="controls" aria-label="Controls">
+      <p class="status" id="status" aria-live="polite"></p>
+      <div class="actions">
+        <button class="act primary" id="auto" type="button">Walk</button>
+        <button class="act" id="step" type="button">One step</button>
+        <button class="act" id="restart" type="button">Start again</button>
+        <button class="act" id="newweb" type="button">New web</button>
+      </div>
+      <div class="toggles">
+        <label class="chip"><input type="checkbox" id="all"> Show the whole web</label>
+        <label class="chip"><input type="checkbox" id="spin" checked> Turn through the fourth dimension</label>
+      </div>
+      <div>
+        <h2>Next step: what the model might do</h2>
+        <div class="next" id="next"></div>
+      </div>
+      <div class="planes">
+        <div class="field"><div class="field-row"><label for="rXW">x&middot;w</label><output id="oXW">0&deg;</output></div><input type="range" id="rXW" min="0" max="360" value="0"></div>
+        <div class="field"><div class="field-row"><label for="rYW">y&middot;w</label><output id="oYW">0&deg;</output></div><input type="range" id="rYW" min="0" max="360" value="0"></div>
+        <div class="field"><div class="field-row"><label for="rZW">z&middot;w</label><output id="oZW">0&deg;</output></div><input type="range" id="rZW" min="0" max="360" value="0"></div>
+      </div>
+      <div class="field">
+        <div class="field-row"><label for="warp">Warp around the current step</label><output id="oWarp"></output></div>
+        <input type="range" id="warp" min="0" max="100" value="62">
+        <div class="hint"><span>flat</span><span>hyperbolic</span></div>
+      </div>
+      <div class="readout">
+        <div class="stat"><div class="k">Steps</div><div class="v" id="rSteps">0</div></div>
+        <div class="stat"><div class="k">Back-tracks</div><div class="v" id="rBack">0</div></div>
+        <div class="stat"><div class="k">Seen of the web</div><div class="v" id="rSeen">0%</div></div>
+      </div>
+    </section>
+
+    <section class="notes">
+      <h2>How to read it</h2>
+      <p><strong>Four dimensions, flattened twice.</strong> Each node has four coordinates. The picture rotates them through the fourth, projects to three, then to the screen. Two nodes that touch on screen can be far apart; turn it and they separate.</p>
+      <p><strong>The warp is your vantage point.</strong> Distances shrink the further they are from the current step, like a fisheye that never runs out of room. Each step moves the centre, so the whole space shifts. Nothing out at the horizon is small; it's just far.</p>
+      <p><strong>Fog is most of it.</strong> Without the whole web shown, you see the steps taken, their neighbours, and dust where the rest might be. That's what the model and you know mid-task.</p>
+      <p><strong>Steering re-weights; it doesn't teleport.</strong> Click a node and every option that heads toward it gets likelier, and the warp leans that way. The walk still has to go step by step along real changes.</p>
+      <p><strong>A toy, built by hand.</strong> The web is random, the four dimensions arbitrary, and the walk a weighted coin toss. What's meant to carry over is the shape: many paths, few good ends, a local view, and a space that moves when you do.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const len4 = a => Math.hypot(a[0], a[1], a[2], a[3]);
+const sub4 = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]];
+const lerp4 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t, a[3] + (b[3] - a[3]) * t];
+const d4 = (a, b) => len4(sub4(a, b));
+function gauss(rng) { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+function rand4(rng) { const p = [gauss(rng), gauss(rng), gauss(rng), gauss(rng)], l = len4(p) || 1; return p.map(x => x / l); }
+
+// ---------- the web ----------
+// layers of program states fanning out from the prompt; each joined to its nearest few in the next layer, so paths split and merge
+const LAYERS = [1, 3, 6, 9, 12, 14, 14, 12, 9];
+// how hard training pulls toward the common answer, and how hard a steer pulls toward its target
+const K = { pull: 1.15, steer: 1.6 };
+let N = [], E = [], out = [], GOAL = {}, webGen = 0;
+function buildWeb(seed) {
+  const rng = mulberry32(seed); webGen++;
+  N = []; E = [];
+  const layers = [];
+  LAYERS.forEach((count, k) => {
+    const L = [];
+    for (let i = 0; i < count; i++) {
+      let dir;
+      if (k === 0) dir = [0, 0, 0, 0];
+      else { const parent = layers[k - 1][(rng() * layers[k - 1].length) | 0]; const pd = k === 1 ? rand4(rng) : parent.dir; const r = rand4(rng); dir = pd.map((x, j) => x + 0.62 * r[j]); const l = len4(dir); dir = dir.map(x => x / l); }
+      const radius = 0.62 * k;
+      const jit = rand4(rng);
+      const n = { id: N.length, k, dir, pos: dir.map((x, j) => x * radius + jit[j] * 0.08), kind: "plain" };
+      N.push(n); L.push(n);
+    }
+    layers.push(L);
+  });
+  // edges: each node to its 2 or 3 nearest in the next layer; every node gets at least one way in
+  for (let k = 0; k < layers.length - 1; k++) {
+    const A = layers[k], B = layers[k + 1];
+    for (const a of A) {
+      const near = B.map(b => [b, d4(a.pos, b.pos)]).sort((x, y) => x[1] - y[1]);
+      const m = k === 0 ? 3 : 2 + (rng() < 0.4 ? 1 : 0);
+      for (let i = 0; i < Math.min(m, near.length); i++) E.push({ a: a.id, b: near[i][0].id, prior: Math.exp(0.5 * gauss(rng)), pruned: false });
+    }
+    for (const b of B) if (!E.some(e => e.b === b.id)) { const a = A.map(a => [a, d4(a.pos, b.pos)]).sort((x, y) => x[1] - y[1])[0][0]; E.push({ a: a.id, b: b.id, prior: Math.exp(0.5 * gauss(rng)), pruned: false }); }
+  }
+  // a few dead ends in the middle: versions with nowhere useful to go
+  for (const n of N) if (n.k >= 3 && n.k <= 6 && rng() < 0.12) { E = E.filter(e => e.a !== n.id); n.kind = "dead"; }
+  // the three passing programs, all in the last layer, spread apart
+  const last = layers[layers.length - 1];
+  const common = last.reduce((m, n) => (n.dir[0] > m.dir[0] ? n : m), last[0]);
+  const meant = last.reduce((m, n) => (d4(n.pos, common.pos) > d4(m.pos, common.pos) ? n : m), last[0]);
+  const other = last.filter(n => n !== common && n !== meant).reduce((m, n) => (Math.min(d4(n.pos, common.pos), d4(n.pos, meant.pos)) > Math.min(d4(m.pos, common.pos), d4(m.pos, meant.pos)) ? n : m));
+  common.kind = "common"; meant.kind = "meant"; other.kind = "other";
+  GOAL = { common, meant, other };
+  // hidden requirements: some states look fine until you arrive
+  for (const n of N) if (n.k >= 3 && n.k <= 7 && n.kind === "plain" && rng() < 0.14) n.kind = "barrier";
+  out = N.map(() => []);
+  E.forEach((e, i) => out[e.a].push(i));
+  // the model's own pull: training favours whatever heads toward the common answer
+  for (const e of E) e.pull = Math.exp(-K.pull * d4(N[e.b].pos, common.pos));
+}
+
+// ---------- the walk ----------
+const W = { cur: 0, path: [0], visited: new Set([0]), known: new Set(), back: 0, steps: 0, steer: null, done: null, rng: mulberry32(1), anim: null, shock: 0, flash: null, revealed: new Set() };
+const TEMP = 0.8;
+// steering favours options by how many changes they are from the target along the web
+// (blind to hidden requirements: it only knows about cuts already found)
+let hopKey = "", hops = [];
+function hopsTo(target) {
+  const key = target + ":" + E.reduce((n, e) => n + (e.pruned ? 1 : 0), 0) + ":" + webGen;
+  if (key === hopKey) return hops;
+  hops = N.map(() => 99); hops[target] = 0;
+  const q = [target];
+  while (q.length) { const v = q.shift(); for (const e of E) if (e.b === v && !e.pruned && hops[e.a] > hops[v] + 1) { hops[e.a] = hops[v] + 1; q.push(e.a); } }
+  hopKey = key;
+  return hops;
+}
+function weights(nid) {
+  const ids = out[nid].filter(i => !E[i].pruned);
+  const H = W.steer !== null ? hopsTo(W.steer) : null;
+  const ws = ids.map(i => {
+    const e = E[i];
+    let w = e.prior * e.pull;
+    if (H) w *= Math.exp(-K.steer * Math.min(H[e.b], 10));
+    return Math.pow(w, 1 / TEMP);
+  });
+  const tot = ws.reduce((a, b) => a + b, 0) || 1;
+  return ids.map((i, j) => ({ e: i, p: ws[j] / tot }));
+}
+function markKnown() {
+  W.known = new Set();
+  for (const v of W.visited) { W.known.add(v); for (const i of out[v]) W.known.add(E[i].b); for (const e of E) if (e.b === v) W.known.add(e.a); }
+}
+function backtrack(why) {
+  // prune the way into this state and step back; keep stepping back while there's nowhere left to go
+  W.back++;
+  do {
+    const here = W.path.pop(), prev = W.path[W.path.length - 1];
+    const e = out[prev].find(i => E[i].b === here); if (e !== undefined) E[e].pruned = true;
+    W.cur = prev;
+  } while (W.path.length > 1 && (!weights(W.cur).length || lostTarget()));
+  setStatus(why);
+}
+// with a steer set, a state from which the target can no longer be reached is worth backing out of
+const lostTarget = () => W.steer !== null && hopsTo(W.steer)[W.cur] >= 99 && hopsTo(W.steer)[0] < 99;
+function stepWalk() {
+  if (W.done) return;
+  if (W.steer !== null && W.cur === W.steer) { W.steer = null; setStatus("Reached the point you steered to. From here the walk follows the model's own pull again."); }
+  if (lostTarget() && W.path.length > 1) { backtrack(`<span class="bad">No way left to where you're steering from here.</span> The walk backs up to where there still is.`); markKnown(); return; }
+  const opts = weights(W.cur);
+  if (!opts.length && W.path.length <= 1) { W.done = "stuck"; setStatus(`<span class="bad">Every way out has been cut.</span> Start again, or steer somewhere else.`); return; }
+  if (!opts.length) { backtrack(`<span class="bad">A dead end.</span> No change from here gets closer; the walk backs up a step.`); return; }
+  let r = W.rng(), pick = opts[opts.length - 1].e;
+  for (const o of opts) { r -= o.p; if (r <= 0) { pick = o.e; break; } }
+  const from = W.cur, to = E[pick].b;
+  W.anim = { from, to, t0: performance.now() };
+  W.cur = to; W.path.push(to); W.visited.add(to); W.steps++;
+  const n = N[to];
+  if (n.kind === "barrier") {
+    W.revealed.add(to); W.shock = performance.now(); W.flash = to;
+    backtrack(`<span class="bad">A hidden requirement fails here.</span> It looked like any other step until the walk arrived. The branch is cut, the space flinches, and the walk backs up.`);
+  } else if (n.kind === "dead") {
+    W.revealed.add(to);
+    backtrack(`<span class="bad">A dead end.</span> This version has nowhere useful to go; the walk backs up.`);
+  } else if (n.kind === "meant") { W.done = "meant"; setStatus(`<span class="ok">It passes, and it's what you meant.</span> ${W.steps} steps, ${W.back} back-tracks.`); }
+  else if (n.kind === "common") { W.done = "common"; setStatus(`<span class="warn">It passes, but it's the common answer.</span> Valid code, not what you meant. Left alone, the walk follows the pull training gave it.`); }
+  else if (n.kind === "other") { W.done = "other"; setStatus(`<span class="warn">It passes, but it's another answer.</span> Valid, not what you meant.`); }
+  else if (!weights(W.cur).length && n.k === LAYERS.length - 1) { W.revealed.add(to); backtrack(`<span class="bad">Ran out of road.</span> The last version reached doesn't pass; back up.`); }
+  markKnown();
+}
+function resetWalk(seed) {
+  for (const e of E) e.pruned = false;
+  Object.assign(W, { cur: 0, path: [0], visited: new Set([0]), back: 0, steps: 0, done: null, rng: mulberry32(seed || 1), anim: null, flash: null, revealed: new Set() });
+  markKnown();
+}
+
+// ---------- view: hyperbolic lens, 4D rotation, two projections ----------
+const V = { xw: 0, yw: 0, zw: 0, yaw: 0.4, pitch: 0.25, warp: 0.62, spin: true, all: false, focus: [0, 0, 0, 0] };
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduceMotion) V.spin = false;
+const cv = document.getElementById("cv"), c = cv.getContext("2d");
+let CW = 1, CH = 1, DPR = 1;
+function resize() {
+  const r = cv.getBoundingClientRect();
+  CW = Math.max(1, r.width); CH = Math.max(1, r.height); DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(CW * DPR); cv.height = Math.round(CH * DPR);
+}
+let kappa = 1.6;
+function mapPoint(p) {
+  const d = sub4(p, V.focus), r = len4(d);
+  // the lens: flat at warp 0; at full warp, distance r becomes tanh(r / kappa), so the far web crowds a horizon
+  const flat = 1 / 4.2, k = r > 1e-6 ? Math.tanh(r / kappa) / r : 1 / kappa;
+  const s = flat + (k - flat) * V.warp;
+  let x = d[0] * s, y = d[1] * s, z = d[2] * s, w = d[3] * s, cs, sn, t;
+  cs = Math.cos(V.xw); sn = Math.sin(V.xw); t = cs * x - sn * w; w = sn * x + cs * w; x = t;
+  cs = Math.cos(V.yw); sn = Math.sin(V.yw); t = cs * y - sn * w; w = sn * y + cs * w; y = t;
+  cs = Math.cos(V.zw); sn = Math.sin(V.zw); t = cs * z - sn * w; w = sn * z + cs * w; z = t;
+  const s4 = 1 / (2.3 - w);
+  x *= s4 * 2.1; y *= s4 * 2.1; z *= s4 * 2.1;
+  const cy = Math.cos(V.yaw), sy = Math.sin(V.yaw), cp = Math.cos(V.pitch), sp = Math.sin(V.pitch);
+  const x1 = cy * x + sy * z, z1 = -sy * x + cy * z, y2 = cp * y - sp * z1, z2 = sp * y + cp * z1;
+  const k3 = 3.6 / (3.6 - z2), R = Math.min(cv.width, cv.height) * 0.43;
+  return { x: cv.width / 2 + x1 * R * k3, y: cv.height / 2 - y2 * R * k3, z: z2, w, sc: s4 * k3 };
+}
+const COL = { meant: "143,240,196", common: "255,194,97", other: "255,194,97", barrier: "255,122,138", dead: "160,166,190" };
+function draw(now) {
+  const s = DPR;
+  c.clearRect(0, 0, cv.width, cv.height);
+  // the shudder after a hidden requirement fails
+  const st = (now - W.shock) / 1000;
+  kappa = 1.6 * (1 + (st < 1.4 ? 0.28 * Math.exp(-st / 0.35) * Math.sin(st * 22) : 0));
+  // horizon of the lens
+  const R = Math.min(cv.width, cv.height) * 0.43;
+  c.save(); c.setLineDash([2 * s, 6 * s]); c.strokeStyle = `rgba(143,211,255,${0.08 + 0.12 * V.warp})`; c.lineWidth = 1 * s;
+  c.beginPath(); c.arc(cv.width / 2, cv.height / 2, R * 0.95, 0, Math.PI * 2); c.stroke(); c.restore();
+
+  const shown = n => V.all || W.known.has(n.id);
+  const pts = N.map(n => mapPoint(n.pos));
+  c.globalCompositeOperation = "lighter";
+  // dust: every state you don't know about yet
+  for (const n of N) {
+    if (shown(n)) continue;
+    const q = pts[n.id];
+    c.fillStyle = `rgba(150,170,220,${0.12 + 0.18 * clamp(q.sc, 0, 1.2)})`;
+    c.fillRect(q.x - 0.9 * s, q.y - 0.9 * s, 1.8 * s, 1.8 * s);
+  }
+  // edges, bent by the lens: sample along each in four dimensions and map every sample
+  const onPath = new Set();
+  for (let i = 1; i < W.path.length; i++) onPath.add(W.path[i - 1] + ":" + W.path[i]);
+  const opts = new Map(weights(W.cur).map(o => [o.e, o.p]));
+  for (let i = 0; i < E.length; i++) {
+    const e = E[i], A = N[e.a], B = N[e.b];
+    if (!(shown(A) && shown(B))) continue;
+    const path = onPath.has(e.a + ":" + e.b), opt = opts.get(i);
+    let col, a, wdt;
+    if (path) { col = "255,194,97"; a = 0.95; wdt = 2.6; }
+    else if (e.pruned) { col = "255,122,138"; a = 0.35; wdt = 1; }
+    else if (opt !== undefined && !W.done) { col = "143,211,255"; a = 0.35 + 0.6 * opt; wdt = 1 + 3 * opt; }
+    else { col = "143,211,255"; a = V.all ? 0.13 + 0.4 * Math.min(1, e.prior * e.pull * 3) : 0.22; wdt = V.all ? 1.1 : 0.9; }
+    c.strokeStyle = `rgba(${col},${a})`; c.lineWidth = wdt * s;
+    c.beginPath();
+    for (let t = 0; t <= 10; t++) { const q = mapPoint(lerp4(A.pos, B.pos, t / 10)); t ? c.lineTo(q.x, q.y) : c.moveTo(q.x, q.y); }
+    c.stroke();
+  }
+  c.globalCompositeOperation = "source-over";
+  // nodes, far ones first
+  const order = N.filter(shown).sort((a, b) => pts[a.id].z - pts[b.id].z);
+  for (const n of order) {
+    const q = pts[n.id], kind = n.kind;
+    const revealed = V.all || W.revealed.has(n.id) || kind === "meant" || kind === "common" || kind === "other";
+    const r = (n.id === 0 ? 5 : kind !== "plain" && revealed ? 4.4 : 2.6) * s * clamp(q.sc * 1.3, 0.45, 1.8);
+    let fill = "rgba(200,215,245,0.85)";
+    if (n.id === 0) fill = "#f4f3fa";
+    else if (revealed && COL[kind]) fill = `rgb(${COL[kind]})`;
+    else if (W.visited.has(n.id)) fill = "rgba(255,194,97,0.9)";
+    c.fillStyle = fill; c.beginPath(); c.arc(q.x, q.y, r, 0, Math.PI * 2); c.fill();
+    if ((kind === "meant" || kind === "common" || kind === "other") && revealed) {
+      c.strokeStyle = fill; c.lineWidth = 1.2 * s; c.beginPath(); c.arc(q.x, q.y, r + 4 * s, 0, Math.PI * 2); c.stroke();
+      if (q.sc > 0.32 || V.all) label(q, kind === "meant" ? "what you meant" : kind === "common" ? "the common answer" : "another answer", fill, s);
+    }
+    if (kind === "barrier" && revealed) { c.strokeStyle = "rgb(255,122,138)"; c.lineWidth = 1.6 * s; const h = r + 2 * s; c.beginPath(); c.moveTo(q.x - h, q.y - h); c.lineTo(q.x + h, q.y + h); c.moveTo(q.x + h, q.y - h); c.lineTo(q.x - h, q.y + h); c.stroke(); }
+  }
+  // steer target
+  if (W.steer !== null) {
+    const q = pts[W.steer];
+    c.strokeStyle = "rgba(244,243,250,0.9)"; c.lineWidth = 1.4 * s;
+    c.beginPath(); c.arc(q.x, q.y, 11 * s, 0, Math.PI * 2); c.moveTo(q.x - 16 * s, q.y); c.lineTo(q.x - 6 * s, q.y); c.moveTo(q.x + 6 * s, q.y); c.lineTo(q.x + 16 * s, q.y); c.moveTo(q.x, q.y - 16 * s); c.lineTo(q.x, q.y - 6 * s); c.moveTo(q.x, q.y + 6 * s); c.lineTo(q.x, q.y + 16 * s); c.stroke();
+    label({ x: q.x, y: q.y - 8 * s }, "steering here", "rgba(244,243,250,0.95)", s);
+  }
+  // the walker, gliding along its last step
+  let wp = N[W.cur].pos;
+  if (W.anim) { const t = clamp((now - W.anim.t0) / 650, 0, 1), e = t * t * (3 - 2 * t); wp = lerp4(N[W.anim.from].pos, N[W.anim.to].pos, e); if (t >= 1) W.anim = null; }
+  const qw = mapPoint(wp), pulse = reduceMotion ? 0 : Math.sin(now / 260) * 2;
+  c.strokeStyle = "rgba(255,194,97,0.95)"; c.lineWidth = 2 * s; c.beginPath(); c.arc(qw.x, qw.y, (9 + pulse) * s, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = "#ffc261"; c.beginPath(); c.arc(qw.x, qw.y, 3.5 * s, 0, Math.PI * 2); c.fill();
+  // the failure ripple
+  if (W.flash !== null && st < 1.2) {
+    const q = pts[W.flash];
+    c.strokeStyle = `rgba(255,122,138,${1 - st / 1.2})`; c.lineWidth = 2 * s;
+    c.beginPath(); c.arc(q.x, q.y, (10 + st * 160) * s, 0, Math.PI * 2); c.stroke();
+  }
+  // the lens follows the walker, and leans toward the steer target
+  let target = wp;
+  if (W.steer !== null) target = lerp4(wp, N[W.steer].pos, 0.3);
+  V.focus = lerp4(V.focus, target, 0.08);
+}
+function label(q, text, color, s) {
+  c.font = `${11 * s}px "IBM Plex Mono", ui-monospace, monospace`; c.textBaseline = "middle";
+  const tw = c.measureText(text).width, y = q.y - 18 * s;
+  c.fillStyle = "rgba(6,7,13,0.78)"; c.fillRect(q.x - tw / 2 - 4 * s, y - 8 * s, tw + 8 * s, 16 * s);
+  c.fillStyle = color; c.textAlign = "center"; c.fillText(text, q.x, y + 0.5 * s); c.textAlign = "start";
+}
+
+// ---------- UI ----------
+const $ = id => document.getElementById(id);
+function setStatus(h) { $("status").innerHTML = h; }
+const deg = r => Math.round((((r * 180) / Math.PI) % 360 + 360) % 360);
+function updateUI() {
+  $("rSteps").textContent = W.steps; $("rBack").textContent = W.back;
+  $("rSeen").textContent = Math.round((W.known.size / N.length) * 100) + "%";
+  const opts = W.done ? [] : weights(W.cur).sort((a, b) => b.p - a.p);
+  $("next").innerHTML = opts.length
+    ? opts.map((o, i) => `<div class="row"><span>option ${i + 1}</span><span class="bar"><i style="width:${(o.p * 100).toFixed(1)}%"></i></span><span class="p">${Math.round(o.p * 100)}%</span></div>`).join("")
+    : `<div class="row"><span style="grid-column:1/-1">${W.done ? "The walk has stopped: the code passes." : "Nowhere to go from here."}</span></div>`;
+  $("auto").textContent = auto ? "Pause" : "Walk";
+  $("all").checked = V.all; $("spin").checked = V.spin;
+  $("oWarp").textContent = V.warp < 0.05 ? "flat" : `${Math.round(V.warp * 100)}%`;
+}
+function syncAngles() {
+  for (const [k, id, o] of [["xw", "rXW", "oXW"], ["yw", "rYW", "oYW"], ["zw", "rZW", "oZW"]]) { $(id).value = deg(V[k]); $(o).textContent = deg(V[k]) + "°"; }
+  $("angles").innerHTML = `x&middot;w ${deg(V.xw)}&deg;<br>y&middot;w ${deg(V.yw)}&deg;<br>z&middot;w ${deg(V.zw)}&deg;`;
+}
+
+const SCENES = [
+  { title: "Many ways there", body: "The whole web, shown at once and turning through the fourth dimension. Every dot is a version of the code; every line a change the model might make next. Lines that look crossed may be nowhere near each other. Three ends pass. One is what you meant." },
+  { title: "Let it walk", body: "Fog on: you see only the steps taken and what's next to them. The walk follows the model's own pull, which training pointed at the common answer. Watch the space shift each time the centre moves." },
+  { title: "Steer", body: "Same start, but you've pointed at what you meant. Every option heading that way gets heavier, and the lens leans toward it so that part of the web grows. The walk still goes one real step at a time." },
+  { title: "Hit a hidden requirement", body: "Same steer, but a state on the likeliest route fails a requirement nobody wrote down. It looks like any other step until the walk arrives. The space shudders, the branch is cut, and the walk finds another way." },
+];
+const scenesEl = $("scenes");
+SCENES.forEach((sc, i) => {
+  const li = document.createElement("li"), b = document.createElement("button");
+  b.type = "button"; b.className = "scene"; b.setAttribute("aria-pressed", "false");
+  b.innerHTML = `<span class="n">0${i + 1}</span><span class="t"></span><span class="b" hidden></span>`;
+  b.querySelector(".t").textContent = sc.title; b.querySelector(".b").textContent = sc.body;
+  b.addEventListener("click", () => playScene(i));
+  li.appendChild(b); scenesEl.appendChild(li);
+});
+function markScene(i) { scenesEl.querySelectorAll(".scene").forEach((b, j) => { b.setAttribute("aria-pressed", String(j === i)); b.querySelector(".b").hidden = j !== i; }); }
+
+const WEB_SEED = 41, WALK_SEED = { 1: 3, 2: 1, 3: 16 };
+let auto = false, lastStep = 0, sceneBarrier = null;
+function likeliestPath() {
+  // follow the heaviest option at each step: where the walk would usually go
+  const p = [0]; let cur = 0;
+  while (true) { const o = weights(cur); if (!o.length) break; const best = o.reduce((m, x) => (x.p > m.p ? x : m)); cur = E[best.e].b; p.push(cur); if (N[cur].kind !== "plain") break; }
+  return p;
+}
+function playScene(i) {
+  if (sceneBarrier !== null) { N[sceneBarrier].kind = "plain"; sceneBarrier = null; }
+  markScene(i);
+  W.steer = null;
+  resetWalk(WALK_SEED[i] || 1);
+  if (i === 0) { V.all = true; V.spin = !reduceMotion; auto = false; setStatus("The whole web of what could happen, all at once. Nobody working on a task ever sees this view."); }
+  if (i === 1) { V.all = false; auto = true; setStatus("The walk sets off from your prompt, following the model's own pull."); }
+  if (i === 2) { V.all = false; W.steer = GOAL.meant.id; auto = true; setStatus("You steer toward what you meant. Watch the options re-weight."); }
+  if (i === 3) {
+    V.all = false; W.steer = GOAL.meant.id;
+    const p = likeliestPath(), at = p.find(id => N[id].k === 4 && N[id].kind === "plain");
+    if (at !== undefined) { N[at].kind = "barrier"; sceneBarrier = at; }
+    auto = true; setStatus("Steering toward what you meant again. Somewhere ahead is a requirement nobody wrote down.");
+  }
+  lastStep = performance.now();
+  updateUI();
+}
+
+$("auto").addEventListener("click", () => { auto = !auto; lastStep = performance.now() - 2000; updateUI(); });
+$("step").addEventListener("click", () => { auto = false; stepWalk(); updateUI(); });
+$("restart").addEventListener("click", () => { resetWalk((Math.random() * 1e9) | 0); setStatus("Back to your prompt. Press Walk, or click a node to steer first."); updateUI(); });
+$("newweb").addEventListener("click", () => {
+  markScene(-1); if (sceneBarrier !== null) sceneBarrier = null;
+  buildWeb((Math.random() * 1e9) | 0); W.steer = null; resetWalk((Math.random() * 1e9) | 0); V.focus = [0, 0, 0, 0];
+  setStatus("A new web. Same rules, different shape.");
+  updateUI();
+});
+$("all").addEventListener("change", e => { V.all = e.target.checked; updateUI(); });
+$("spin").addEventListener("change", e => { V.spin = e.target.checked; });
+for (const [k, id] of [["xw", "rXW"], ["yw", "rYW"], ["zw", "rZW"]]) $(id).addEventListener("input", e => { V.spin = false; V[k] = (+e.target.value * Math.PI) / 180; syncAngles(); updateUI(); });
+$("warp").addEventListener("input", e => { V.warp = +e.target.value / 100; updateUI(); });
+
+let drag = null;
+cv.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw: V.yaw, pitch: V.pitch, moved: false }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; cv.classList.add("dragging"); }
+  if (drag.moved) { V.yaw = drag.yaw + dx * 0.008; V.pitch = clamp(drag.pitch + dy * 0.008, -1.4, 1.4); }
+});
+cv.addEventListener("pointerup", e => {
+  if (drag && !drag.moved) {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * DPR, y = (e.clientY - r.top) * DPR;
+    let best = null, bd = 16 * DPR;
+    for (const n of N) { if (!(V.all || W.known.has(n.id)) || n.id === 0) continue; const q = mapPoint(n.pos), d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; best = n.id; } }
+    if (best !== null) {
+      markScene(-1);
+      W.steer = W.steer === best ? null : best;
+      setStatus(W.steer === null ? "Steering cleared. The walk goes back to the model's own pull." : "Steering toward that node. Options heading its way get heavier, and the lens leans toward it.");
+      updateUI();
+    }
+  }
+  drag = null; cv.classList.remove("dragging");
+});
+cv.addEventListener("pointercancel", () => { drag = null; cv.classList.remove("dragging"); });
+
+let last = 0, uiT = 0;
+function frame(now) {
+  const dt = last ? Math.min(64, now - last) : 16; last = now;
+  if (V.spin) { V.xw += 0.00030 * dt; V.yw += 0.00019 * dt; V.zw += 0.00012 * dt; }
+  if (auto && !W.done && now - lastStep > 820) { stepWalk(); lastStep = now; updateUI(); }
+  if (auto && W.done) { auto = false; updateUI(); }
+  draw(now);
+  if (now - uiT > 200) { syncAngles(); uiT = now; }
+  requestAnimationFrame(frame);
+}
+
+buildWeb(WEB_SEED);
+new ResizeObserver(resize).observe(cv);
+resize();
+playScene(0);
+requestAnimationFrame(frame);
+window.__mw = { K, W, V, get N() { return N; }, get E() { return E; }, get GOAL() { return GOAL; }, get out() { return out; }, weights, stepWalk, resetWalk, playScene, likeliestPath, buildWeb, mapPoint, get auto() { return auto; }, set auto(v) { auto = v; } };
+})();
+</script>
