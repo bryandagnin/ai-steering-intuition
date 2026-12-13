@@ -141,3 +141,22 @@
   `spec/RATIONALE.md`'s Goal (steering a distribution with words) rather than
   contradicting it, so the spec is not edited.
 - *Recorded:* phase 3 design goes in an ADR.
+
+**A9 · 2026-12-13 · Steer: Last Seen should read like a real RTS, and the changes around you should matter by the time you arrive.**
+- *Intent:* the owner's reaction to the RTS variant (A7), given as a stream
+  of thought, so every point is hedged ("maybe"):
+  - make it read more like an actual real-time strategy game;
+  - draw never-seen fog as transparent or invisible, not as a visible flat
+    plane, which looks strange;
+  - it feels "off": teammates' edits rarely cross your path, and when they do
+    it doesn't matter by the time you reach the goal;
+  - perhaps bumpier ground, perhaps a global uphill slope;
+  - perhaps drop the heightmap for real RTS elements, asking: resources?
+    enemies? what is the goal? does the path matter by the time we get there?
+- *Context:* the first reaction to Last Seen v1, on branch
+  `hypothesis/rts-fog-of-war`. [inference] The last question is the core one:
+  in v1 the path is irrelevant once the goal is reached, so the fog and the
+  stale snapshots carry no cost. The fix is a world where what changed behind
+  you, or near your route, changes the outcome.
+- *Recorded:* the rework happens on the branch; its design goes in the ADR
+  that settles the branch.
