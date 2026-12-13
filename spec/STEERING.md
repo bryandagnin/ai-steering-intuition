@@ -160,3 +160,15 @@
   you, or near your route, changes the outcome.
 - *Recorded:* the rework happens on the branch; its design goes in the ADR
   that settles the branch.
+
+**A10 · 2026-12-13 · Steer: the prompt part of Seeding the Vector doesn't say what it is for.**
+- *Intent:* the owner is "not too sure what the prompt part is supposed to
+  convey", and wonders whether that is a side effect of an over-simplified
+  example. The seeded-series section has to make its point legibly.
+- *Context:* the first reaction to Seeding the Vector v1 (ADR 0004). The
+  training half (serval, cat, dog, mammal) drew no comment. [inference] In v1
+  the seed's effect is only visible as a word list that changes with the
+  chips; nothing shows *why* a different seed gives a different series, or
+  what makes one series "desirable".
+- *Recorded:* answers part of the Seeding the Vector entry in `QUESTIONS.md`;
+  the rework goes in an ADR.
