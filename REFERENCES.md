@@ -40,7 +40,7 @@ ADR 0002.
 
 ## Publishing platform
 
-### R-002 — claude.ai Artifact page contract and design guidance
+### R-002 — claude.ai Artifact page contract and design guidance · *superseded by R-004 for the page contract*
 Returned by the Artifact tool's `quickstart` action in the session of
 2026-11-29; not stored in the island. Retrieved 2026-11-29, **verbatim**
 in-session but not kept: re-run `quickstart` to re-read it.
@@ -48,6 +48,19 @@ in-session but not kept: re-run `quickstart` to re-read it.
 allowlist enforced by CSP, the HTML skeleton added at publish, the theme and
 safe-area rules. **Not authoritative for:** later versions of the platform.
 **Cited by:** `spec/RATIONALE.md` constraints.
+
+### R-004 — claude.ai artifacts server guide, `pages` topic
+Returned by the claude-artifacts MCP server's `guide` tool (topic `pages`) in
+the session of 2026-12-13; not stored in the island. Retrieved 2026-12-13,
+**verbatim** in-session but not kept: call `guide` with topic `pages` to
+re-read it. **Authoritative for:** the page contract that day: a page is one
+complete HTML document starting `<!DOCTYPE html>`, carries a
+`<meta name="claude:search">` description, publishes from files on disk with
+`publish_files` (only files the session may read), and small changes go
+through `edit_version`. Republishing a page first published under R-002
+nested it inside a legacy base wrapper, removed by hand with
+`edit_version`. **Not authoritative for:** later versions of the platform.
+**Cited by:** `STATE.md`; commit "Make published pages full HTML documents".
 
 ## Related research
 

@@ -1,6 +1,6 @@
 # State: ai-steering-intuition
 
-**Last updated:** 2026-11-29 (session 1, phase 3)
+**Last updated:** 2026-12-13 (session 2)
 
 > Rewritten wholesale each session — no history here; git is the history.
 > **Current direction only.** Established facts go to `findings/`, external
@@ -9,48 +9,64 @@
 
 ## Current position
 
-There are three pages on master and one on a branch, and every published
-artifact has its source in the repo (steering A6).
+The owner reacted to the RTS variant and to phase 3, and asked for a new kind
+of picture (steering A9 to A11). Each reaction has been answered with a
+reworked or new page, published and committed; none has been reviewed by the
+owner yet.
 
-- **Phase 3, Seeding the Vector** (A8; ADR 0004, finding 0003) is the
-  owner's core intuition, in a first version. Its live training reproduces
-  the serval / cat / dog / mammal example, and its seeded series reads as
-  sense when trained and mixes topics when untrained. This is the thread's
-  current focus.
-- **The RTS variant, Last Seen** (A7), lives only on branch
-  `hypothesis/rts-fog-of-war`. Its story was measured by simulation (in the
-  branch's commit message); it is not yet distilled into an ADR.
-- **Phase 2, Steering Through Fog** (ADR 0003) and **Program Space v1**
-  (ADR 0001) are unchanged.
+- **Seeding the Vector v2** (A10; ADR 0005, finding 0004). The prompt section
+  now paints every possible starting point by whether its series reaches a
+  wanted word, so a prompt reads as placing a point. The untrained map turned
+  out to be regions too, only misaligned with meaning; the page now says
+  training lines the regions up with meaning rather than creating them.
+- **Last Seen v2** (A9), still only on branch `hypothesis/rts-fog-of-war`.
+  The agent lays a road from main to the feature, and the feature works only
+  while the road holds. Teammates' roads that cross it start regressions;
+  towers catch them. It also adds context deposits, an effort budget,
+  never-seen ground left undrawn, bumpier uphill terrain, a minimap, and a
+  "long way round" scene where route choice matters. Measured story is in the
+  branch commit "Rework Last Seen as a road-building RTS". Not yet distilled
+  into an ADR on master.
+- **Many Ways There v1** (A11; ADR 0006, finding 0005), new: a 4-D web of
+  program states, turning through the fourth dimension, seen through a
+  hyperbolic lens that shifts with each step and steer.
+- **Program Space v1** and **Steering Through Fog v1** are unchanged.
 
-Not yet checked: animated playback in a visible pane, real pointer input on
-all three newer pages, and phone layout for any page. The owner has not yet
-reacted to phase 2, the RTS variant or phase 3.
+The artifact page contract changed (R-004): pages must be full HTML
+documents with a `claude:search` description. The three pages published this
+session were converted; Program Space and Steering Through Fog are still
+fragments and need the same conversion when next republished. Republishing a
+fragment-era artifact nests the new page in a legacy wrapper, which has to be
+removed with `edit_version` (done for both republished pages this session).
+
+Not yet checked anywhere: animated playback in a visible pane (this
+session's pane was hidden, so the 4-D spin and the RTS animation were only
+checked by stepping), real pointer input, and phone layout.
 
 ## Next actions
 
-1. Get the owner's reaction to Seeding the Vector, then work through its
-   `QUESTIONS.md` entries one at a time, starting with whether the
-   next-step rule should be learned too.
-2. Ask what happens to the RTS branch, and record the answer as an ADR on
-   master.
-3. Check the unverified items above in a visible pane, then republish any
-   page that changes, updating its published version below in the same
-   commit.
+1. Get the owner's reaction to the three pages, starting with the questions
+   dated 2026-12-13 in `QUESTIONS.md`.
+2. Decide the RTS branch's fate with the owner, then write its ADR on master
+   (merge Last Seen as a kept page, or drop it).
+3. Check playback, pointer input and phone layout in a visible pane; convert
+   and republish the two fragment-era pages if either changes.
 
 ## Artifacts
 
 All private claude.ai artifacts; only the owner can open them until shared.
-A claude.ai session republishes one by passing its URL.
+The three published this session were read back on 2026-12-13 and match
+their committed sources line for line.
 
 | Page | Source | Artifact | Version |
 |------|--------|----------|---------|
 | Program Space | `pages/program-space/index.html` (master) | https://claude.ai/artifact/UC3sURCwrHWpcPSdLRocaL | 1 (`1795896566-e8ce`) |
 | Steering Through Fog | `pages/steering-through-fog/index.html` (master) | https://claude.ai/artifact/LtZzHvjxjv2LvjgLW5BqvK | 1 (`1795902408-d215`) |
-| Seeding the Vector | `pages/seeding-the-vector/index.html` (master) | https://claude.ai/artifact/8NZGsmGqq9SnUVKn2QhuPj | 1 (`1795903733-77c8`) |
-| Last Seen | `pages/last-seen/index.html` (branch `hypothesis/rts-fog-of-war`) | https://claude.ai/artifact/WZW9nLPEX1EqMSnSGqxfWB | 1 (`1795903548-9e89`) |
+| Seeding the Vector | `pages/seeding-the-vector/index.html` (master) | https://claude.ai/artifact/8NZGsmGqq9SnUVKn2QhuPj | 2 (`1797123730-95c4`) |
+| Last Seen | `pages/last-seen/index.html` (branch `hypothesis/rts-fog-of-war`) | https://claude.ai/artifact/WZW9nLPEX1EqMSnSGqxfWB | 2 (`1797123730-eaed`) |
+| Many Ways There | `pages/many-ways-there/index.html` (master) | https://claude.ai/artifact/3p2cFDqgE6dKNEbVMzXYAo | 1 (`1797123713-3127`) |
 
-The first two were read back from claude.ai on 2026-11-29: each matched its
-committed source apart from the HTML wrapper the platform adds. Each page
-exposes a `window.__*` hook (`__ps`, `__sf`, `__sv`, `__ls`) for replay
-checks.
+Each page exposes a `window.__*` hook (`__ps`, `__sf`, `__sv`, `__ls`,
+`__mw`) for replay checks. To publish, copy the page into this session's
+scratchpad first: the publisher only attaches files from the session's own
+folders.
