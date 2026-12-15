@@ -185,3 +185,19 @@
   real space is too high-dimensional to see, and away from a single path
   toward branching ones.
 - *Recorded:* a new page; its design goes in an ADR.
+
+**A12 · 2026-12-15 · Steer: Many Ways There is liked; too spinny, and steering feels arbitrary.**
+- *Intent:* the owner likes Many Ways There. Two reservations:
+  - the rotation through the dimensions feels "a bit too spinny"; the owner
+    asked whether that is a normal side effect of 4-D or was added;
+  - selecting a steer is liked, but "it seems a bit arbitrary – there's no
+    reason to go in any particular direction". The owner wonders whether
+    that is just a limitation of the analogy.
+- *Context:* the first reaction to Many Ways There v1 (ADR 0006).
+  [inference] On the spin: it was added (auto-spin on by default, sped up
+  before publishing); a 4-D projection needs no motion to exist, only to be
+  explored. On steering: the states carry no meaning the user can read, so
+  there is nothing to steer by except knowing which end is the meant one.
+  In real work the user steers by judging partial results against an intent
+  the model lacks.
+- *Recorded:* answered in the session's reply; the change goes in an ADR.
