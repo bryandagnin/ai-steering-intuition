@@ -201,3 +201,14 @@
   In real work the user steers by judging partial results against an intent
   the model lacks.
 - *Recorded:* answered in the session's reply; the change goes in an ADR.
+
+**A13 · 2026-12-15 · Steer: it is a bit like navigating a maze, with a few valid paths and some sub-optimal endings.**
+- *Intent:* another idea the owner thinks "we might be able to
+  incorporate": the experience resembles a maze, but with a few valid paths
+  instead of one, and some endings that are sub-optimal rather than wrong.
+- *Context:* given with A12, as a possible answer to the arbitrary-steering
+  reservation [inference]. Hedged ("might"). Many Ways There already has
+  three passing ends; [inference] "sub-optimal endings" widens that from
+  "valid but not meant" to a gradient of worse-but-acceptable outcomes.
+- *Recorded:* how it is incorporated goes in an ADR once the owner has
+  chosen.
