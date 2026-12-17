@@ -212,3 +212,13 @@
   "valid but not meant" to a gradient of worse-but-acceptable outcomes.
 - *Recorded:* how it is incorporated goes in an ADR once the owner has
   chosen.
+
+**A14 · 2026-12-18 · Steer: put the maze idea on hold; record it only.**
+- *Intent:* the owner put the maze proposal (A13, as the agent detailed it in
+  reply to A12) "on hold for now (just record in the island)".
+- *Context:* the agent's proposal: walls so the walk follows corridors;
+  endings graded best, sub-optimal, common and failed; at each junction the
+  user gets an imperfect "warmer or colder" glimpse of each corridor, which
+  stands for the user's intent that the model lacks; a score at the end. It
+  answers A12's "steering seems arbitrary".
+- *Recorded:* in `QUESTIONS.md` as parked; no page change.
