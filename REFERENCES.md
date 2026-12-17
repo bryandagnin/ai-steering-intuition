@@ -70,6 +70,33 @@ Identified 2026-11-29, **not read**. **Authoritative for:** the owner's earlier
 research on agents gaming tests; relevant to the weak-tests variation.
 **Cited by:** `QUESTIONS.md`.
 
+## Inspiration
+
+### R-005 — Anthropic, "Evidence from scaling agents at Anthropic", hero animation
+https://www.anthropic.com/institute/scaling-agents (dated 2026-12-15).
+Studied 2026-12-18 by a side session at the owner's request (steering
+given in chat, not recorded as a steer): page fetched with a plain request,
+animation watched in the built-in browser by scrolling (its autoplay stalled
+in a hidden pane), network requests and one script chunk read. **Fidelity:**
+summary; re-read before quoting.
+What it is: a scroll-driven WebGL intro of seven beats over a fogged grey 3-D
+mountain. A lone researcher walks a path; then one agent helps; then a team
+of agents spreads inside a dashed "scope" circle; their many attempts end in
+dead ends (×) or worked routes (✓); the scene reduces to the one worked route
+the researcher follows; finally many researchers each direct their own
+scoped team. Near-monochrome with one orange-red accent for agents and
+routes, and a legend that lists only symbols already shown. Build: the routes
+are 177 hand-authored polylines in a `routes.json`, each with a story-time
+window; scroll maps piecewise-linearly to a story-time of 0 to 8; pre-rendered
+stills replace WebGL on software renderers. **Authoritative for:** how that
+page looked and was built that day. **Not authoritative for:** how agent
+teams actually behave; the paths are authored, not simulated.
+Ideas the side session drew for this thread (not adopted): a scroll-driven,
+named-beat timeline for Steering Through Fog; × and ✓ marks and a collapse to
+the worked route in Many Ways There; a legend that grows as symbols appear,
+and scope drawn as a dashed boundary, in Program Space.
+**Cited by:** `QUESTIONS.md`.
+
 ## Regulation
 
 No regulation has been identified that this thread's work falls under. Pages

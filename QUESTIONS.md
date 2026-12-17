@@ -64,3 +64,7 @@
       They rotate by construction; moving along w would only zoom under the
       page's projection. A "slice" control (show only states near a chosen
       w) is the alternative that reads as moving through the dimension.
+- [ ] 2026-12-18 Borrow anything from Anthropic's scaling-agents animation
+      (R-005)? Its story is close to Many Ways There and to the parked maze:
+      many attempts, most dead ends, then one worked route for the human to
+      follow. Candidates are listed in R-005; none adopted.
