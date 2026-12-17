@@ -1,6 +1,6 @@
 # State: ai-steering-intuition
 
-**Last updated:** 2026-12-13 (session 2)
+**Last updated:** 2026-12-18 (session 2)
 
 > Rewritten wholesale each session — no history here; git is the history.
 > **Current direction only.** Established facts go to `findings/`, external
@@ -43,13 +43,21 @@ Not yet checked anywhere: animated playback in a visible pane (this
 session's pane was hidden, so the 4-D spin and the RTS animation were only
 checked by stepping), real pointer input, and phone layout.
 
+The island is public on GitHub (steers A16, A17):
+https://github.com/bryandagnin/ai-steering-intuition, remote `github`, with
+both branches pushed; rei stays the primary remote. No licence yet. On
+2026-12-18 GitHub's default branch was `hypothesis/rts-fog-of-war`, not
+`master`, until the owner changes it in the repository settings. The maze
+rework of Many Ways There is parked (A14, `QUESTIONS.md`).
+
 ## Next actions
 
-1. Get the owner's reaction to the three pages, starting with the questions
+1. Push every commit to both remotes (`rei` and `github`).
+2. Get the owner's reaction to the three pages, starting with the questions
    dated 2026-12-13 in `QUESTIONS.md`.
-2. Decide the RTS branch's fate with the owner, then write its ADR on master
+3. Decide the RTS branch's fate with the owner, then write its ADR on master
    (merge Last Seen as a kept page, or drop it).
-3. Check playback, pointer input and phone layout in a visible pane; convert
+4. Check playback, pointer input and phone layout in a visible pane; convert
    and republish the two fragment-era pages if either changes.
 
 ## Artifacts
