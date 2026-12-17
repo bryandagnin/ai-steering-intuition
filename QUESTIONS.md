@@ -54,3 +54,12 @@
       300 of 300). Should it sometimes fail, for example when the target is
       only reachable through hidden requirements, to keep steering from
       looking like a guarantee?
+- [ ] 2026-12-18 **Parked (A14):** rebuild Many Ways There as a maze (A13)?
+      Corridors, graded endings (best, sub-optimal, common, failed), an
+      imperfect "warmer or colder" glimpse at each junction standing for the
+      user's intent, and a score at the end. Answers A12's "steering seems
+      arbitrary". Resume only when the owner unparks it.
+- [ ] 2026-12-18 Should Many Ways There's 4-D sliders stay rotations (A15)?
+      They rotate by construction; moving along w would only zoom under the
+      page's projection. A "slice" control (show only states near a chosen
+      w) is the alternative that reads as moving through the dimension.
