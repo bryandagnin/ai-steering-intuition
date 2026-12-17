@@ -222,3 +222,16 @@
   stands for the user's intent that the model lacks; a score at the end. It
   answers A12's "steering seems arbitrary".
 - *Recorded:* in `QUESTIONS.md` as parked; no page change.
+
+**A15 · 2026-12-18 · Steer: the 4-D sliders look like rotation, not movement.**
+- *Intent:* clarifies A12's "too spinny". The owner did not mean the
+  auto-spin but that each slider (e.g. XW) "seemed to cause rotation rather
+  than linear translation". "If that's genuinely what moving through the
+  dimension looks like then leave it as is", but the spin seemed added on
+  top.
+- *Context:* the sliders are rotation angles in the x·w, y·w and z·w planes
+  (ADR 0006), so they rotate by construction. [inference] Moving along w
+  under the page's perspective projection would only scale the picture about
+  its centre, like a zoom; the strange look of 4-D pictures comes from
+  rotations that swap an axis with w.
+- *Recorded:* answered in the session's reply; no page change yet.
