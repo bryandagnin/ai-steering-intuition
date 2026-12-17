@@ -235,3 +235,11 @@
   its centre, like a zoom; the strange look of 4-D pictures comes from
   rotations that swap an axis with w.
 - *Recorded:* answered in the session's reply; no page change yet.
+
+**A16 · 2026-12-18 · Steer: push the thread to a new GitHub repository.**
+- *Intent:* "Let's just push this up to GitHub. New repo."
+- *Context:* partly answers A4 (where the work ends up). Visibility and
+  licence were not stated. [inference] `spec/RATIONALE.md` already keeps
+  pages free of anything private so that they could be made public.
+- *Recorded:* the repository and its visibility go in `STATE.md` once it
+  exists.
