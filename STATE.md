@@ -45,7 +45,7 @@ checked by stepping), real pointer input, and phone layout.
 
 The island is public on GitHub (steers A16, A17):
 https://github.com/bryandagnin/ai-steering-intuition, remote `github`, with
-both branches pushed; rei stays the primary remote. No licence yet. On
+both branches pushed; rei stays the primary remote. Licensed MIT, CC0 or the Unlicense (A18). On
 2026-12-18 GitHub's default branch was `hypothesis/rts-fog-of-war`, not
 `master`, until the owner changes it in the repository settings. The maze
 rework of Many Ways There is parked (A14, `QUESTIONS.md`).

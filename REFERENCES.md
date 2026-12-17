@@ -74,5 +74,6 @@ research on agents gaming tests; relevant to the weak-tests variation.
 
 No regulation has been identified that this thread's work falls under. Pages
 load fonts (IBM Plex Sans, IBM Plex Mono, Sora) from Google Fonts. Their
-licences have not been checked, which matters only if the work is published
-(steering A4).
+licences have not been checked. The repository is public since 2026-12-18
+(A17), but the fonts are fetched at view time and not redistributed, so the
+README only notes that they keep their own licences.

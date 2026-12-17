@@ -8,10 +8,11 @@
       revisit once a few variations exist.
 - [ ] 2026-11-29 Is there a time box? The owner first called the island
       "short-lived", then chose open-ended iteration (A3).
-- [ ] 2026-11-29 Where does the work end up (A4)? If it is a public GitHub
-      repo: under what licence, and hosted as GitHub Pages, as claude.ai
-      artifacts, or both? Does the owner confirm the "nothing private in
-      pages" constraint drafted into `spec/RATIONALE.md`?
+- [ ] 2026-11-29 Where does the work end up (A4)? Partly answered: a public
+      GitHub repo (A16, A17) under MIT, CC0 or the Unlicense (A18). Still
+      open: host the pages as GitHub Pages, as claude.ai artifacts, or both?
+      Does the owner confirm the "nothing private in pages" constraint
+      drafted into `spec/RATIONALE.md`?
 - [ ] 2026-11-29 Does Seeding the Vector capture A8? Still open: is a
       hand-written next-step rule acceptable, or should the sequence
       behaviour be learned too, as A8 claims it is in real models?
