@@ -243,3 +243,11 @@
   pages free of anything private so that they could be made public.
 - *Recorded:* the repository and its visibility go in `STATE.md` once it
   exists.
+
+**A17 · 2026-12-18 · Steer: make the GitHub repository public.**
+- *Intent:* "Harmless. Push as public." The owner chose a public
+  repository after being told that the owner's commit email and two local
+  paths in `REFERENCES.md` (R-001, R-003) would become public, and that
+  visibility can be flipped later.
+- *Context:* settles the visibility part of A4 and A16; licence still open.
+- *Recorded:* the repository goes in `STATE.md` once it exists.
