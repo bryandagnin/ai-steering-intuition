@@ -251,3 +251,12 @@
   visibility can be flipped later.
 - *Context:* settles the visibility part of A4 and A16; licence still open.
 - *Recorded:* the repository goes in `STATE.md` once it exists.
+
+**A18 · 2026-12-18 · Steer: add an explicit permissive licence, as in the owner's other repo.**
+- *Intent:* "we should probably add an explicit permissive license. Check
+  "H:\dev\by_ai\optrolley-autoroute"."
+- *Context:* that repo offers MIT, CC0 or the Unlicense at the user's
+  choice, with a README section saying so. The island went public under A17
+  with no licence, which left it all rights reserved.
+- *Recorded:* the same three licence files and README section; answers the
+  licence part of A4.
